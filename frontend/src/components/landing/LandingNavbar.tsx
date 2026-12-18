@@ -14,8 +14,9 @@ import { useScrolled } from "@/hooks";
 import { cn } from "@/lib/utils";
 
 const SECTION_LINKS = [
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Our Impact", href: "#impact" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Capabilities", href: "#capabilities" },
+  { label: "Impact", href: "#impact" },
   { label: "For NGOs", href: "#for-ngos" },
   { label: "For Volunteers", href: "#for-volunteers" },
 ];
