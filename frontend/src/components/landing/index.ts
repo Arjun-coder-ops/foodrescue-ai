@@ -1,9 +1,10 @@
 export { LandingNavbar } from "./LandingNavbar";
 export { HeroSection } from "./HeroSection";
-export { DemoStatsSection } from "./DemoStatsSection";
+export { ImpactStrip } from "./ImpactStrip";
 export { HowItWorksSection } from "./HowItWorksSection";
 export { RolesSection } from "./RolesSection";
 export { FeaturesSection } from "./FeaturesSection";
+export { VerificationSection } from "./VerificationSection";
 export { ImpactSection } from "./ImpactSection";
 export { FinalCtaSection } from "./FinalCtaSection";
 export { LandingFooter } from "./LandingFooter";

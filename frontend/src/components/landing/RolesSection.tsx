@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
 import { ArrowRight, Building2, HandHeart, UtensilsCrossed } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import heroKitchenImg from "@/assets/hero-food-rescue.jpg";
+import ngoKitchenImg from "@/assets/ngo-kitchen.jpg";
+import winterHandoffImg from "@/assets/winter-handoff.jpg";
+import { LinkButton } from "@/components/common";
 import {
   Card,
   CardContent,
@@ -13,33 +15,39 @@ import {
 const ROLES = [
   {
     id: "for-donors",
-    title: "Food Donors",
-    subtitle: "Restaurants, hotels, caterers, and event organizers",
+    eyebrow: "Food donors",
+    title: "Restaurants, hotels, caterers & events",
     description:
-      "Turn end-of-service surplus into documented community meals in under two minutes, with automated NGO matching and pickup OTP handoff.",
-    cta: "Open Donor Workspace",
+      "Publish unserved trays or fresh surplus in under two minutes with safe-use windows and donor-side pickup OTP verification.",
+    cta: "Donate Surplus Food",
     to: "/donor",
     icon: UtensilsCrossed,
+    image: heroKitchenImg,
+    imageAlt: "Hospitality kitchen team packing stainless surplus food trays",
   },
   {
     id: "for-ngos",
-    title: "NGOs & Community Kitchens",
-    subtitle: "Verified shelters, pantries, and meal programs",
+    eyebrow: "NGOs & community kitchens",
+    title: "Verified shelters & meal programs",
     description:
-      "Receive surplus alerts matched to your dietary requirements, nightly meal demand, and chilled or hot-holding storage capacity.",
+      "Accept AI-matched donations aligned to dietary needs, evening capacity, and cold or hot holding equipment.",
     cta: "Explore NGO Matching",
     to: "/ngo",
     icon: Building2,
+    image: ngoKitchenImg,
+    imageAlt: "Community kitchen staff arranging warm vegetable stew bowls",
   },
   {
     id: "for-volunteers",
-    title: "Volunteers",
-    subtitle: "Local couriers and community rescue drivers",
+    eyebrow: "Volunteers",
+    title: "Local collection & delivery drivers",
     description:
-      "Accept nearby winter rescue routes with clear pickup windows, thermal carrier guidance, and dual-OTP delivery verification.",
-    cta: "Join as a Volunteer",
+      "Claim nearby winter rescue routes with clear pickup deadlines, thermal carrier notes, and dual-OTP handover confirmation.",
+    cta: "Become a Volunteer",
     to: "/volunteer",
     icon: HandHeart,
+    image: winterHandoffImg,
+    imageAlt: "Volunteer courier handing a thermal food carrier to a shelter coordinator",
   },
 ];
 
@@ -49,11 +57,11 @@ export function RolesSection() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl space-y-2">
           <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Built for every partner in the rescue chain
+            Three roles coordinated on one rescue network
           </h2>
           <p className="text-base text-muted-foreground">
-            Dedicated workflows for donors, receiving kitchens, and local
-            volunteers—coordinated under one verified platform.
+            Clear workflows tailored to donors, verified community kitchens, and
+            local volunteers.
           </p>
         </div>
 
@@ -64,31 +72,35 @@ export function RolesSection() {
               <Card
                 key={role.id}
                 id={role.id}
-                className="flex scroll-mt-24 flex-col justify-between"
+                className="flex scroll-mt-24 flex-col justify-between overflow-hidden"
               >
                 <div>
-                  <CardHeader className="gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sage-tint text-forest">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                  <div className="border-b border-border bg-ivory">
+                    <img
+                      src={role.image}
+                      alt={role.imageAlt}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  </div>
+                  <CardHeader className="gap-2 pb-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-forest">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{role.eyebrow}</span>
                     </div>
-                    <div className="space-y-1">
-                      <CardTitle className="text-lg">{role.title}</CardTitle>
-                      <CardDescription>{role.subtitle}</CardDescription>
-                    </div>
+                    <CardTitle className="text-lg">{role.title}</CardTitle>
+                    <CardDescription>{role.description}</CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {role.description}
-                    </p>
-                  </CardContent>
                 </div>
-                <CardFooter className="pt-2">
-                  <Button asChild variant="outline" className="w-full justify-between">
-                    <Link to={role.to}>
-                      <span>{role.cta}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                <CardContent className="pt-0" />
+                <CardFooter className="pt-0">
+                  <LinkButton
+                    to={role.to}
+                    variant="outline"
+                    className="w-full justify-between"
+                  >
+                    <span>{role.cta}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </LinkButton>
                 </CardFooter>
               </Card>
             );

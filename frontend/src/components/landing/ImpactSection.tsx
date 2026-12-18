@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import winterHandoffImg from "@/assets/winter-handoff.jpg";
+import { LinkButton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
-const IMPACT_POINTS = [
-  "Prioritizes prepared hot meals and perishable produce before winter service windows close.",
-  "Verifies every kilogram diverted through dual-OTP pickup and delivery confirmations.",
-  "Tracks estimated landfill methane avoidance and meals served per verified NGO partner.",
+const IMPACT_CONTRIBUTIONS = [
+  "Reducing avoidable food waste before safe-use deadlines expire",
+  "Supporting community kitchens with predictable evening meal supply",
+  "Improving donation logistics through structured NGO capacity matching",
+  "Making food transfers traceable from donor kitchen to NGO receiving desk",
 ];
 
 export function ImpactSection() {
@@ -23,24 +23,23 @@ export function ImpactSection() {
               src={winterHandoffImg}
               alt="Volunteer courier handing an insulated thermal food carrier to a community kitchen coordinator at twilight"
               className="aspect-[4/3] w-full object-cover"
-              loading="lazy"
             />
           </figure>
         </div>
 
         <div className="space-y-6 lg:col-span-6">
-          <Badge variant="secondary">Demo impact model</Badge>
           <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Measurable winter sustainability, verified at every handover
+            Every rescued tray keeps nutritious meals out of landfills
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
-            Food waste is both a climate burden and a missed meal. FoodRescue AI
-            connects hospitality surplus directly to neighborhood warming centers
-            with transparent accountability.
+            Winter hospitality surplus often goes uncollected simply because
+            kitchens lack fast coordination. FoodRescue AI turns scattered
+            phone calls into a traceable community logistics network.
           </p>
+          <Badge variant="secondary">Sustainability & accountability</Badge>
 
           <ul className="space-y-3">
-            {IMPACT_POINTS.map((point) => (
+            {IMPACT_CONTRIBUTIONS.map((point) => (
               <li
                 key={point}
                 className="flex items-start gap-2.5 text-sm text-charcoal"
@@ -55,12 +54,10 @@ export function ImpactSection() {
           </ul>
 
           <div className="pt-2">
-            <Button asChild variant="outline">
-              <Link to="/impact">
-                View Impact Analytics Module
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <LinkButton to="/impact" variant="outline">
+              Explore Our Impact
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
           </div>
         </div>
       </div>

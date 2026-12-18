@@ -1,33 +1,31 @@
-import { KeyRound, PackagePlus, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, KeyRound, PackagePlus, Sparkles, Truck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const WORKFLOW_STEPS = [
   {
-    step: "Step 01",
-    title: "List surplus food",
-    description:
-      "Restaurants, hotels, caterers, and event hosts log meal volume, dietary tags, storage temperature, and pickup deadline.",
+    number: "01",
+    title: "List Surplus Food",
+    description: "Donors share available food and its safe-use deadline.",
     icon: PackagePlus,
   },
   {
-    step: "Step 02",
-    title: "AI matches a suitable NGO",
+    number: "02",
+    title: "Find the Right NGO",
     description:
-      "Matching ranks nearby verified shelters and community kitchens by capacity, cold or hot storage, and food safety fit.",
+      "AI ranks suitable NGOs using distance, capacity and food compatibility.",
     icon: Sparkles,
   },
   {
-    step: "Step 03",
-    title: "Volunteer collects and delivers",
-    description:
-      "Once an NGO accepts, an available courier or local volunteer is dispatched with clear thermal handling instructions.",
+    number: "03",
+    title: "Volunteer Pickup",
+    description: "A verified volunteer collects the accepted donation.",
     icon: Truck,
   },
   {
-    step: "Step 04",
-    title: "OTP verifies both handovers",
+    number: "04",
+    title: "Verify Both Handovers",
     description:
-      "Donor-side pickup OTP and NGO-side delivery OTP confirm chain-of-custody before updating impact metrics.",
+      "OTP confirmation records collection from the donor and delivery to the NGO.",
     icon: KeyRound,
   },
 ];
@@ -43,33 +41,46 @@ export function HowItWorksSection() {
           How FoodRescue AI works
         </h2>
         <p className="text-base text-muted-foreground">
-          A verified four-step coordination loop built to move surplus meals
-          before they expire.
+          A clear four-step coordination flow connecting kitchens, receiving
+          organizations, and volunteer couriers.
         </p>
       </div>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {WORKFLOW_STEPS.map((item) => {
+        {WORKFLOW_STEPS.map((item, idx) => {
           const Icon = item.icon;
+          const hasNext = idx < WORKFLOW_STEPS.length - 1;
           return (
-            <Card key={item.step} className="flex flex-col">
-              <CardHeader className="gap-3 pb-2">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sage-tint text-forest">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    {item.step}
-                  </span>
+            <div key={item.number} className="relative flex flex-col">
+              <Card className="flex flex-1 flex-col">
+                <CardHeader className="gap-3 pb-2">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sage-tint text-forest">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-forest">
+                      {item.number}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base">
+                    {item.number} — {item.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </CardContent>
+              </Card>
+              {hasNext ? (
+                <div
+                  className="pointer-events-none absolute -right-3.5 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-border bg-ivory p-1 text-forest lg:block"
+                  aria-hidden="true"
+                >
+                  <ArrowRight className="h-3 w-3" />
                 </div>
-                <CardTitle className="text-base">{item.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </CardContent>
-            </Card>
+              ) : null}
+            </div>
           );
         })}
       </div>

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, KeyRound, Leaf } from "lucide-react";
+import { LinkButton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,12 +21,10 @@ export function SignInPage() {
             </span>
             <span className="text-sm font-semibold">FoodRescue AI</span>
           </Link>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to home
-            </Link>
-          </Button>
+          <LinkButton to="/" variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
+          </LinkButton>
         </div>
 
         <Card>
@@ -43,15 +41,13 @@ export function SignInPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button asChild className="w-full">
-              <Link to="/overview">
-                <KeyRound className="h-4 w-4" aria-hidden="true" />
-                Enter Starter Workspace
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link to="/get-started">Choose a Role Instead</Link>
-            </Button>
+            <LinkButton to="/overview" className="w-full">
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              Enter Starter Workspace
+            </LinkButton>
+            <LinkButton to="/get-started" variant="outline" className="w-full">
+              Choose a Role Instead
+            </LinkButton>
           </CardContent>
         </Card>
       </div>

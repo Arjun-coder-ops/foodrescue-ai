@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import heroKitchenImg from "@/assets/hero-food-rescue.jpg";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/common";
 
 export function HeroSection() {
   return (
@@ -19,31 +18,27 @@ export function HeroSection() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Rescue surplus food before it goes to waste. Connect donors, verified
-            NGOs, and local volunteers to deliver food where it matters most.
+            Rescue surplus food before it goes to waste. Connect food donors,
+            verified NGOs and local volunteers to deliver food where it matters
+            most.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button asChild size="lg">
-              <Link to="/donor/new">
-                Donate Surplus Food
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link to="/volunteer">Join as a Volunteer</Link>
-            </Button>
+            <LinkButton to="/donor/new" size="lg">
+              Donate Surplus Food
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
+            <LinkButton to="/volunteer" variant="outline" size="lg">
+              Become a Volunteer
+            </LinkButton>
           </div>
 
-          <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-charcoal [box-shadow:var(--shadow-s)]">
             <ShieldCheck
               className="h-4 w-4 shrink-0 text-emerald"
               aria-hidden="true"
             />
-            <span>
-              Dual-OTP handover verification between hospitality donors, volunteers,
-              and verified winter kitchens.
-            </span>
+            <span>Verified handovers. Two OTP checkpoints.</span>
           </div>
         </motion.div>
 
@@ -60,9 +55,9 @@ export function HeroSection() {
               className="aspect-[16/10] w-full object-cover"
               loading="eager"
             />
-            <figcaption className="flex items-center justify-between border-t border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-              <span>Prepared surplus batch sealed for same-evening pickup</span>
-              <span className="font-mono text-forest">Hot-hold 65°C+</span>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
+              <span>Prepared kitchen surplus packed for evening distribution</span>
+              <span className="font-mono text-forest">Safe-use verified</span>
             </figcaption>
           </figure>
         </motion.div>

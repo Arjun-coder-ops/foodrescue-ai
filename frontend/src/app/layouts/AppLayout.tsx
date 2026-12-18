@@ -15,6 +15,7 @@ import {
   Sun,
   Truck,
 } from "lucide-react";
+import { LinkButton } from "@/components/common";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -112,12 +113,14 @@ function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
 
       <SidebarGroup>
         <SidebarGroupLabel>Quick actions</SidebarGroupLabel>
-        <Button asChild className="w-full justify-start">
-          <NavLink to="/donor/new" onClick={onNavigate}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Post surplus food
-          </NavLink>
-        </Button>
+        <LinkButton
+          to="/donor/new"
+          className="w-full justify-start"
+          onClick={onNavigate}
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Post surplus food
+        </LinkButton>
       </SidebarGroup>
     </>
   );
@@ -244,12 +247,10 @@ export function AppLayout() {
                   <Moon className="h-4 w-4" aria-hidden="true" />
                 )}
               </Button>
-              <Button asChild size="sm">
-                <NavLink to="/donor/new">
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Post surplus
-                </NavLink>
-              </Button>
+              <LinkButton to="/donor/new" size="sm">
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Post surplus
+              </LinkButton>
             </div>
           </header>
 

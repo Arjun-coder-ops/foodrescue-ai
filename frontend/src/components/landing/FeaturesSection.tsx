@@ -1,6 +1,6 @@
 import {
-  BarChart3,
   BellRing,
+  Bot,
   KeyRound,
   Route,
   Sparkles,
@@ -11,45 +11,45 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const FEATURES = [
   {
+    title: "AI-powered food listing",
+    description:
+      "Extracts food categories, portion counts, allergens, and safe-use windows from quick kitchen entries.",
+    icon: Bot,
+    badge: null,
+  },
+  {
     title: "Intelligent NGO matching",
     description:
-      "Ranks verified community kitchens by travel distance, meal capacity, dietary alignment, and thermal holding readiness.",
+      "Ranks eligible community kitchens by travel distance, remaining meal capacity, and storage compatibility.",
     icon: Sparkles,
     badge: null,
   },
   {
     title: "Time-sensitive rescue alerts",
     description:
-      "Highlights perishable batches approaching expiry so dispatchers and nearby kitchens act before food quality drops.",
+      "Flags perishable batches approaching expiry so dispatchers and kitchens act before food quality drops.",
     icon: BellRing,
-    badge: { label: "Urgency priority", variant: "warning" as const },
+    badge: { label: "Urgency alert", variant: "warning" as const },
   },
   {
     title: "Volunteer assignment",
     description:
-      "Assigns nearby volunteers or thermal fleet drivers to accepted offers with exact loading bay and shelter details.",
+      "Matches accepted donations with nearby volunteers and provides clear pickup bay and shelter instructions.",
     icon: UserCheck,
     badge: null,
   },
   {
     title: "Dual OTP verification",
     description:
-      "Requires a donor pickup code and an NGO receipt code so every meal transfer is verified on both ends.",
+      "Records donor-side collection confirmation and NGO-side delivery confirmation for every rescue.",
     icon: KeyRound,
-    badge: { label: "Chain of custody", variant: "success" as const },
+    badge: { label: "Two checkpoints", variant: "success" as const },
   },
   {
-    title: "Rescue status tracking",
+    title: "End-to-end rescue tracking",
     description:
-      "Follows each batch from listing and match confirmation through pickup, cold-chain transit, and kitchen delivery.",
+      "Follows each rescue from initial surplus listing and NGO acceptance through volunteer handover completion.",
     icon: Route,
-    badge: null,
-  },
-  {
-    title: "Impact analytics",
-    description:
-      "Aggregates rescued meal counts, diverted kilogram weight, and estimated CO₂e savings from completed rescues.",
-    icon: BarChart3,
     badge: null,
   },
 ];
@@ -59,11 +59,11 @@ export function FeaturesSection() {
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div className="max-w-2xl space-y-2">
         <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-          Operational clarity from kitchen to shelter
+          Built for time-critical food logistics
         </h2>
         <p className="text-base text-muted-foreground">
-          Core capabilities designed to eliminate coordination delays during peak
-          winter meal demand.
+          Six practical capabilities focused on moving edible surplus safely
+          before safe-use deadlines pass.
         </p>
       </div>
 

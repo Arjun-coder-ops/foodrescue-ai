@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Building2,
@@ -9,9 +8,8 @@ import {
   Truck,
   Utensils,
 } from "lucide-react";
-import { MetricTile, PageHeader } from "@/components/common";
+import { LinkButton, MetricTile, PageHeader } from "@/components/common";
 import { DonorListingTable } from "@/components/donor";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -57,12 +55,10 @@ export function OverviewPage() {
         title="Winter Food Rescue Overview"
         description="Coordinate surplus batches from hospitality kitchens to verified winter shelters before expiry."
         action={
-          <Button asChild>
-            <Link to="/donor/new">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Post surplus food
-            </Link>
-          </Button>
+          <LinkButton to="/donor/new">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Post surplus food
+          </LinkButton>
         }
       />
 
@@ -90,12 +86,10 @@ export function OverviewPage() {
               Sample mock batches shared across modules during hackathon development.
             </p>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/donor">
-              View donor module
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </Button>
+          <LinkButton to="/donor" variant="outline" size="sm">
+            View donor module
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </LinkButton>
         </div>
 
         <DonorListingTable listings={mockFoodListings} />
@@ -128,12 +122,10 @@ export function OverviewPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <Button asChild variant="secondary" size="sm">
-                    <Link to={mod.to}>
-                      Open module
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <LinkButton to={mod.to} variant="secondary" size="sm">
+                    Open module
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </LinkButton>
                 </CardContent>
               </Card>
             );

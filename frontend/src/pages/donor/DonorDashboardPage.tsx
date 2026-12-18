@@ -1,8 +1,6 @@
-import { Link } from "react-router-dom";
 import { PackagePlus, Plus } from "lucide-react";
-import { ModulePlaceholderCard, PageHeader } from "@/components/common";
+import { LinkButton, ModulePlaceholderCard, PageHeader } from "@/components/common";
 import { DonorListingCard } from "@/components/donor";
-import { Button } from "@/components/ui/button";
 import { mockFoodListings } from "@/data";
 
 export function DonorDashboardPage() {
@@ -12,12 +10,10 @@ export function DonorDashboardPage() {
         title="Donor Surplus"
         description="Placeholder module for restaurants, hotels, caterers, and event organizers managing surplus batches."
         action={
-          <Button asChild>
-            <Link to="/donor/new">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Post surplus food
-            </Link>
-          </Button>
+          <LinkButton to="/donor/new">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Post surplus food
+          </LinkButton>
         }
       />
 

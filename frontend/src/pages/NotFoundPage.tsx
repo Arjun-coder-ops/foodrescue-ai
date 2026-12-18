@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/common";
 import {
   Card,
   CardContent,
@@ -20,12 +19,10 @@ export function NotFoundPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Return to Overview
-            </Link>
-          </Button>
+          <LinkButton to="/">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Return to Overview
+          </LinkButton>
         </CardContent>
       </Card>
     </div>

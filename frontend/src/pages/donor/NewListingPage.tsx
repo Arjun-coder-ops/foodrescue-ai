@@ -1,7 +1,5 @@
-import { Link } from "react-router-dom";
 import { ArrowLeft, ClipboardList } from "lucide-react";
-import { ModulePlaceholderCard, PageHeader } from "@/components/common";
-import { Button } from "@/components/ui/button";
+import { LinkButton, ModulePlaceholderCard, PageHeader } from "@/components/common";
 
 export function NewListingPage() {
   return (
@@ -10,12 +8,10 @@ export function NewListingPage() {
         title="Post Surplus Food"
         description="Placeholder route for creating a new winter surplus listing with food safety and pickup window details."
         action={
-          <Button asChild variant="outline">
-            <Link to="/donor">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Donor Surplus
-            </Link>
-          </Button>
+          <LinkButton to="/donor" variant="outline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Donor Surplus
+          </LinkButton>
         }
       />
 

@@ -7,8 +7,8 @@ import {
   Leaf,
   PackagePlus,
 } from "lucide-react";
+import { LinkButton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -49,12 +49,10 @@ export function GetStartedPage() {
             </span>
             <span className="text-sm font-semibold">FoodRescue AI</span>
           </Link>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to home
-            </Link>
-          </Button>
+          <LinkButton to="/" variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
+          </LinkButton>
         </div>
 
         <div className="space-y-2">
@@ -83,12 +81,14 @@ export function GetStartedPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <Button asChild variant="outline" className="w-full justify-between">
-                    <Link to={role.to}>
-                      <span>Open route</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <LinkButton
+                    to={role.to}
+                    variant="outline"
+                    className="w-full justify-between"
+                  >
+                    <span>Open route</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </LinkButton>
                 </CardContent>
               </Card>
             );

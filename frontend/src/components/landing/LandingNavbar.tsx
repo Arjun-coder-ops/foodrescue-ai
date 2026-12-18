@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Leaf, Menu } from "lucide-react";
+import { LinkButton } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -61,18 +62,22 @@ export function LandingNavbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/auth/sign-in">Sign In</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link to="/get-started">Get Started</Link>
-          </Button>
+          <LinkButton to="/auth/sign-in" variant="ghost" size="sm">
+            Sign In
+          </LinkButton>
+          <LinkButton to="/get-started" size="sm">
+            Get Started
+          </LinkButton>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link to="/get-started">Get Started</Link>
-          </Button>
+          <LinkButton
+            to="/get-started"
+            size="sm"
+            className="hidden sm:inline-flex"
+          >
+            Get Started
+          </LinkButton>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={
@@ -112,16 +117,21 @@ export function LandingNavbar() {
               </nav>
 
               <div className="flex flex-col gap-2 border-t border-border pt-4">
-                <Button asChild variant="outline" className="w-full">
-                  <Link to="/auth/sign-in" onClick={() => setOpen(false)}>
-                    Sign In
-                  </Link>
-                </Button>
-                <Button asChild className="w-full">
-                  <Link to="/get-started" onClick={() => setOpen(false)}>
-                    Get Started
-                  </Link>
-                </Button>
+                <LinkButton
+                  to="/auth/sign-in"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setOpen(false)}
+                >
+                  Sign In
+                </LinkButton>
+                <LinkButton
+                  to="/get-started"
+                  className="w-full"
+                  onClick={() => setOpen(false)}
+                >
+                  Get Started
+                </LinkButton>
               </div>
             </SheetContent>
           </Sheet>
