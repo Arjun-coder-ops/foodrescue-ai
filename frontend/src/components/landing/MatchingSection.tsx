@@ -22,12 +22,12 @@ export function MatchingSection() {
             id="matching-heading"
             className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl"
           >
-            Every batch is scored across five live criteria
+            Every batch is scored across six live criteria
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
             Random broadcasting wastes precious minutes. FoodRescue AI ranks
-            every eligible NGO by distance, live travel time, remaining meal
-            capacity, food compatibility, and remaining safe-use time.
+            every eligible NGO by distance, live travel time, capacity, food
+            compatibility, acceptance history, and safe-use deadline.
           </p>
 
           <Card className="bg-muted/40 shadow-none">

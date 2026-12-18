@@ -30,14 +30,13 @@ export function HeroSection() {
           className="space-y-6 lg:col-span-7"
         >
           <h1 className="font-display text-4xl font-medium leading-[1.06] tracking-tight text-charcoal sm:text-5xl lg:text-[3.5rem]">
-            Surplus food has a deadline. We built the system to beat it.
+            Surplus food has a deadline. Rescue has a system.
           </h1>
 
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            FoodRescue AI connects restaurants, hotels, caterers, and event
-            organizers with verified NGOs and local volunteers—matching batches
-            in seconds, escalating unanswered offers automatically, and
-            verifying every handoff with dual OTPs.
+            FoodRescue AI turns surplus meals into time-critical rescues through
+            intelligent NGO matching, automatic escalation, and verified
+            pickup-to-delivery handoffs.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">

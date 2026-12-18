@@ -1,8 +1,10 @@
 import {
   ArrowLeftRight,
+  BarChart3,
   Bot,
   Clock,
   KeyRound,
+  Mic,
   Sparkles,
   Truck,
 } from "lucide-react";
@@ -11,46 +13,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const CAPABILITIES = [
   {
+    title: "Voice-to-listing",
+    description:
+      "Record or upload a kitchen voice note and generate a structured surplus batch in seconds.",
+    icon: Mic,
+    badge: null,
+  },
+  {
     title: "AI food extraction",
     description:
-      "Structures menu items, portion counts, allergens, and holding temperatures from fast kitchen entries.",
+      "Parses dishes, portion counts, allergens, and holding temperatures with donor confirmation.",
     icon: Bot,
+    badge: null,
+  },
+  {
+    title: "Intelligent NGO matching",
+    description:
+      "Scores eligible verified NGOs across distance, travel time, capacity, dietary fit, and SLA history.",
+    icon: Sparkles,
     badge: null,
   },
   {
     title: "Safe-window monitoring",
     description:
-      "Tracks live countdowns calibrated to food type and temperature so batches never dispatch past expiry.",
+      "Tracks live countdowns calibrated to food type and temperature to exclude unsafe late arrivals.",
     icon: Clock,
     badge: { label: "Expiry guard", variant: "warning" as const },
   },
   {
-    title: "NGO matching",
-    description:
-      "Scores eligible verified NGOs across distance, travel time, meal capacity, and dietary fit.",
-    icon: Sparkles,
-    badge: null,
-  },
-  {
     title: "Automatic escalation",
     description:
-      "Locks unanswered offers after timeout and re-routes to the next ranked kitchen in under a second.",
+      "Locks unanswered offers after timeout and cascades to the next ranked NGO automatically.",
     icon: ArrowLeftRight,
     badge: { label: "Zero stall", variant: "primary" as const },
   },
   {
     title: "Volunteer dispatch",
     description:
-      "Matches accepted donations with nearby volunteers carrying thermal equipment and clear loading notes.",
+      "Assigns nearby volunteers carrying insulated carriers with clear loading bay instructions.",
     icon: Truck,
     badge: null,
   },
   {
     title: "Dual OTP verification",
     description:
-      "Requires independent donor pickup and NGO delivery codes to record complete custody transfer.",
+      "Requires independent donor pickup and NGO delivery codes plus photo proof at final handoff.",
     icon: KeyRound,
     badge: { label: "Two checkpoints", variant: "success" as const },
+  },
+  {
+    title: "Impact analytics",
+    description:
+      "Updates rescued meals, diverted kilograms, CO₂e estimates, and dispatch benchmarks.",
+    icon: BarChart3,
+    badge: null,
   },
 ];
 
@@ -69,12 +85,12 @@ export function FeaturesSection() {
           Built for high-stakes food logistics
         </h2>
         <p className="text-base text-muted-foreground">
-          Six operational capabilities working together to rescue surplus food
+          Eight operational capabilities working together to rescue surplus food
           safely before safe-use deadlines pass.
         </p>
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {CAPABILITIES.map((capability) => {
           const Icon = capability.icon;
           return (

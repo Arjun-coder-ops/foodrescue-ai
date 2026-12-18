@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Building2,
+  Camera,
   ClipboardCheck,
   Clock,
   KeyRound,
@@ -15,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const AUDIT_ITEMS = [
   { label: "Assigned volunteer identity", icon: UserCheck },
   { label: "Dual OTP verification", icon: KeyRound },
+  { label: "Delivery photo proof", icon: Camera },
   { label: "Pickup timestamp", icon: Clock },
   { label: "Delivery timestamp", icon: Clock },
   { label: "Rescue audit trail", icon: ClipboardCheck },
@@ -144,13 +146,14 @@ export function VerificationSection() {
                   </Badge>
                 </div>
                 <CardTitle className="text-base">
-                  Delivery confirmation at community kitchen
+                  Delivery confirmation &amp; photo proof at NGO kitchen
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  NGO receiving staff confirm delivery on arrival, closing the
-                  rescue and updating traceable impact metrics.
+                  NGO receiving staff confirm delivery OTP alongside volunteer
+                  photo proof on arrival, closing the rescue and updating
+                  traceable impact metrics.
                 </p>
               </CardContent>
             </Card>

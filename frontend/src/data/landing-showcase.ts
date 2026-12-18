@@ -13,6 +13,7 @@ export interface MatchingCriterion {
     | "travel_time"
     | "capacity"
     | "compatibility"
+    | "acceptance_history"
     | "safe_window";
   label: string;
   weightLabel: string;
@@ -129,9 +130,16 @@ export const SHOWCASE_NGOS: ShowcaseNgoCandidate[] = [
         score: 96,
       },
       {
+        id: "acceptance_history",
+        label: "Acceptance history",
+        weightLabel: "10% weight",
+        valueLabel: "78% SLA",
+        score: 78,
+      },
+      {
         id: "safe_window",
         label: "Remaining safe-use time",
-        weightLabel: "15% weight",
+        weightLabel: "10% weight",
         valueLabel: "02h 14m",
         score: 90,
       },
@@ -184,9 +192,16 @@ export const SHOWCASE_NGOS: ShowcaseNgoCandidate[] = [
         score: 100,
       },
       {
+        id: "acceptance_history",
+        label: "Acceptance history",
+        weightLabel: "10% weight",
+        valueLabel: "95% SLA",
+        score: 95,
+      },
+      {
         id: "safe_window",
         label: "Remaining safe-use time",
-        weightLabel: "15% weight",
+        weightLabel: "10% weight",
         valueLabel: "02h 06m",
         score: 86,
       },
@@ -239,9 +254,16 @@ export const SHOWCASE_NGOS: ShowcaseNgoCandidate[] = [
         score: 95,
       },
       {
+        id: "acceptance_history",
+        label: "Acceptance history",
+        weightLabel: "10% weight",
+        valueLabel: "89% SLA",
+        score: 89,
+      },
+      {
         id: "safe_window",
         label: "Remaining safe-use time",
-        weightLabel: "15% weight",
+        weightLabel: "10% weight",
         valueLabel: "02h 06m",
         score: 82,
       },

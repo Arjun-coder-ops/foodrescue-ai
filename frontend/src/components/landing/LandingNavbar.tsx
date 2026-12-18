@@ -16,8 +16,9 @@ import { cn } from "@/lib/utils";
 const SECTION_LINKS = [
   { label: "How It Works", href: "#how-it-works" },
   { label: "Capabilities", href: "#capabilities" },
-  { label: "Impact", href: "#impact" },
+  { label: "For Donors", href: "#for-donors" },
   { label: "For NGOs", href: "#for-ngos" },
+  { label: "Impact", href: "#impact" },
 ];
 
 export function LandingNavbar() {
