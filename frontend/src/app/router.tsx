@@ -1,41 +1,113 @@
+import { Suspense, lazy, type ReactNode } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "@/app/layouts/AppLayout";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LandingPage } from "@/pages/LandingPage";
-import { OverviewPage } from "@/pages/OverviewPage";
-import { DonorDashboardPage } from "@/pages/donor/DonorDashboardPage";
-import { ListingDetailPage } from "@/pages/donor/ListingDetailPage";
-import { NewListingPage } from "@/pages/donor/NewListingPage";
-import { NgoMarketplacePage } from "@/pages/ngo/NgoMarketplacePage";
-import { OfferDetailPage } from "@/pages/ngo/OfferDetailPage";
-import { PickupDispatchPage } from "@/pages/pickup/PickupDispatchPage";
-import { VolunteerPortalPage } from "@/pages/volunteer/VolunteerPortalPage";
-import { ImpactAnalyticsPage } from "@/pages/impact/ImpactAnalyticsPage";
-import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
-import { AdminNgosPage } from "@/pages/admin/AdminNgosPage";
-import { AdminListingsPage } from "@/pages/admin/AdminListingsPage";
-import { SignInPage } from "@/pages/auth/SignInPage";
-import { GetStartedPage } from "@/pages/auth/GetStartedPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+
+const SignInPage = lazy(() =>
+  import("@/pages/auth/SignInPage").then((m) => ({ default: m.SignInPage }))
+);
+const GetStartedPage = lazy(() =>
+  import("@/pages/auth/GetStartedPage").then((m) => ({
+    default: m.GetStartedPage,
+  }))
+);
+const OverviewPage = lazy(() =>
+  import("@/pages/OverviewPage").then((m) => ({ default: m.OverviewPage }))
+);
+const DonorDashboardPage = lazy(() =>
+  import("@/pages/donor/DonorDashboardPage").then((m) => ({
+    default: m.DonorDashboardPage,
+  }))
+);
+const NewListingPage = lazy(() =>
+  import("@/pages/donor/NewListingPage").then((m) => ({
+    default: m.NewListingPage,
+  }))
+);
+const ListingDetailPage = lazy(() =>
+  import("@/pages/donor/ListingDetailPage").then((m) => ({
+    default: m.ListingDetailPage,
+  }))
+);
+const NgoMarketplacePage = lazy(() =>
+  import("@/pages/ngo/NgoMarketplacePage").then((m) => ({
+    default: m.NgoMarketplacePage,
+  }))
+);
+const OfferDetailPage = lazy(() =>
+  import("@/pages/ngo/OfferDetailPage").then((m) => ({
+    default: m.OfferDetailPage,
+  }))
+);
+const PickupDispatchPage = lazy(() =>
+  import("@/pages/pickup/PickupDispatchPage").then((m) => ({
+    default: m.PickupDispatchPage,
+  }))
+);
+const VolunteerPortalPage = lazy(() =>
+  import("@/pages/volunteer/VolunteerPortalPage").then((m) => ({
+    default: m.VolunteerPortalPage,
+  }))
+);
+const ImpactAnalyticsPage = lazy(() =>
+  import("@/pages/impact/ImpactAnalyticsPage").then((m) => ({
+    default: m.ImpactAnalyticsPage,
+  }))
+);
+const AdminDashboardPage = lazy(() =>
+  import("@/pages/admin/AdminDashboardPage").then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const AdminNgosPage = lazy(() =>
+  import("@/pages/admin/AdminNgosPage").then((m) => ({
+    default: m.AdminNgosPage,
+  }))
+);
+const AdminListingsPage = lazy(() =>
+  import("@/pages/admin/AdminListingsPage").then((m) => ({
+    default: m.AdminListingsPage,
+  }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="space-y-4 py-6">
+      <Skeleton className="h-8 w-64" />
+      <Skeleton className="h-32 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-xl" />
+    </div>
+  );
+}
+
+function withSuspense(node: ReactNode) {
+  return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
+}
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
-  { path: "/auth/sign-in", element: <SignInPage /> },
-  { path: "/get-started", element: <GetStartedPage /> },
+  { path: "/auth/sign-in", element: withSuspense(<SignInPage />) },
+  { path: "/get-started", element: withSuspense(<GetStartedPage />) },
   {
     element: <AppLayout />,
     children: [
-      { path: "/overview", element: <OverviewPage /> },
-      { path: "/donor", element: <DonorDashboardPage /> },
-      { path: "/donor/new", element: <NewListingPage /> },
-      { path: "/donor/listings/:id", element: <ListingDetailPage /> },
-      { path: "/ngo", element: <NgoMarketplacePage /> },
-      { path: "/ngo/offers/:id", element: <OfferDetailPage /> },
-      { path: "/pickups", element: <PickupDispatchPage /> },
-      { path: "/volunteer", element: <VolunteerPortalPage /> },
-      { path: "/impact", element: <ImpactAnalyticsPage /> },
-      { path: "/admin", element: <AdminDashboardPage /> },
-      { path: "/admin/ngos", element: <AdminNgosPage /> },
-      { path: "/admin/listings", element: <AdminListingsPage /> },
+      { path: "/overview", element: withSuspense(<OverviewPage />) },
+      { path: "/donor", element: withSuspense(<DonorDashboardPage />) },
+      { path: "/donor/new", element: withSuspense(<NewListingPage />) },
+      {
+        path: "/donor/listings/:id",
+        element: withSuspense(<ListingDetailPage />),
+      },
+      { path: "/ngo", element: withSuspense(<NgoMarketplacePage />) },
+      { path: "/ngo/offers/:id", element: withSuspense(<OfferDetailPage />) },
+      { path: "/pickups", element: withSuspense(<PickupDispatchPage />) },
+      { path: "/volunteer", element: withSuspense(<VolunteerPortalPage />) },
+      { path: "/impact", element: withSuspense(<ImpactAnalyticsPage />) },
+      { path: "/admin", element: withSuspense(<AdminDashboardPage />) },
+      { path: "/admin/ngos", element: withSuspense(<AdminNgosPage />) },
+      { path: "/admin/listings", element: withSuspense(<AdminListingsPage />) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },
