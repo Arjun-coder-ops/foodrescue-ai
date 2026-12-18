@@ -10,6 +10,9 @@ import { OfferDetailPage } from "@/pages/ngo/OfferDetailPage";
 import { PickupDispatchPage } from "@/pages/pickup/PickupDispatchPage";
 import { VolunteerPortalPage } from "@/pages/volunteer/VolunteerPortalPage";
 import { ImpactAnalyticsPage } from "@/pages/impact/ImpactAnalyticsPage";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminNgosPage } from "@/pages/admin/AdminNgosPage";
+import { AdminListingsPage } from "@/pages/admin/AdminListingsPage";
 import { SignInPage } from "@/pages/auth/SignInPage";
 import { GetStartedPage } from "@/pages/auth/GetStartedPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -30,6 +33,9 @@ export const router = createBrowserRouter([
       { path: "/pickups", element: <PickupDispatchPage /> },
       { path: "/volunteer", element: <VolunteerPortalPage /> },
       { path: "/impact", element: <ImpactAnalyticsPage /> },
+      { path: "/admin", element: <AdminDashboardPage /> },
+      { path: "/admin/ngos", element: <AdminNgosPage /> },
+      { path: "/admin/listings", element: <AdminListingsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },
