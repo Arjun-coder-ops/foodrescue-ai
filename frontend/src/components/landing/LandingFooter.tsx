@@ -11,39 +11,38 @@ export function LandingFooter() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest text-ivory">
                 <Leaf className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="text-sm font-semibold tracking-tight">
+              <span className="font-display text-base font-semibold tracking-tight">
                 FoodRescue AI
               </span>
             </Link>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Connecting restaurants, hotels, caterers, and event organizers
-              with verified NGOs and volunteers to rescue surplus winter food
-              before it expires.
+              AI-powered, time-critical food rescue connecting donors, verified
+              NGOs, and local volunteers before safe-use deadlines expire.
             </p>
           </div>
 
           <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold text-charcoal">Navigation</h3>
+            <h3 className="text-xs font-semibold text-charcoal">Platform</h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
+              <li>
+                <a href="#showcase" className="hover:text-forest">
+                  Live Rescue Demo
+                </a>
+              </li>
               <li>
                 <a href="#how-it-works" className="hover:text-forest">
                   How It Works
                 </a>
               </li>
               <li>
-                <a href="#impact" className="hover:text-forest">
-                  Our Impact
+                <a href="#capabilities" className="hover:text-forest">
+                  Capabilities
                 </a>
               </li>
               <li>
-                <Link to="/overview" className="hover:text-forest">
-                  Starter Workspace
-                </Link>
-              </li>
-              <li>
-                <Link to="/auth/sign-in" className="hover:text-forest">
-                  Sign In
-                </Link>
+                <a href="#impact" className="hover:text-forest">
+                  Impact
+                </a>
               </li>
             </ul>
           </div>
@@ -54,18 +53,18 @@ export function LandingFooter() {
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
-                <Link to="/donor" className="hover:text-forest">
-                  Food Donors Portal
+                <Link to="/donor/new" className="hover:text-forest">
+                  Start a Food Rescue
                 </Link>
               </li>
               <li>
-                <Link to="/donor/new" className="hover:text-forest">
-                  Donate Surplus Food
+                <Link to="/donor" className="hover:text-forest">
+                  Donor Portal
                 </Link>
               </li>
               <li>
                 <Link to="/ngo" className="hover:text-forest">
-                  NGOs &amp; Community Kitchens
+                  For NGOs
                 </Link>
               </li>
             </ul>
@@ -73,22 +72,27 @@ export function LandingFooter() {
 
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold text-charcoal">
-              Volunteer Logistics
+              Volunteers &amp; Workspace
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
                 <Link to="/volunteer" className="hover:text-forest">
-                  Become a Volunteer
+                  Join as Volunteer
                 </Link>
               </li>
               <li>
                 <Link to="/pickups" className="hover:text-forest">
-                  Pickup Dispatch Routes
+                  Pickup Dispatch
                 </Link>
               </li>
               <li>
-                <Link to="/impact" className="hover:text-forest">
-                  Impact Analytics
+                <Link to="/auth/sign-in" className="hover:text-forest">
+                  Sign In
+                </Link>
+              </li>
+              <li>
+                <Link to="/get-started" className="hover:text-forest">
+                  Get Started
                 </Link>
               </li>
             </ul>
@@ -96,12 +100,10 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground">
+          <span>FoodRescue AI — Intelligent Food Rescue</span>
           <span>
-            FoodRescue AI — Intelligent Winter Food Rescue
-          </span>
-          <span>
-            Hackathon project prototype · All figures shown are illustrative demo
-            data
+            Prototype demonstration — all metrics and rescue timelines shown are
+            illustrative demo data
           </span>
         </div>
       </div>

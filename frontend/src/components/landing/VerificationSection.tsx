@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const AUDIT_ITEMS = [
   { label: "Assigned volunteer identity", icon: UserCheck },
-  { label: "OTP verification", icon: KeyRound },
+  { label: "Dual OTP verification", icon: KeyRound },
   { label: "Pickup timestamp", icon: Clock },
   { label: "Delivery timestamp", icon: Clock },
   { label: "Rescue audit trail", icon: ClipboardCheck },
@@ -22,21 +22,32 @@ const AUDIT_ITEMS = [
 
 export function VerificationSection() {
   return (
-    <section className="border-t border-border bg-sage-tint/35">
+    <section
+      aria-labelledby="verification-heading"
+      className="border-t border-border bg-sage-tint/35"
+    >
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="max-w-2xl space-y-2.5">
-          <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Trusted food handover, verified twice
-          </h2>
-          <p className="text-base text-muted-foreground">
-            Both handovers must be independently verified so donors, receiving
-            kitchens, and coordinators share an accurate record of transfer.
-          </p>
-          <Badge variant="success">Chain-of-custody checkpoints</Badge>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl space-y-2">
+            <h2
+              id="verification-heading"
+              className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl"
+            >
+              Two checkpoints. Complete accountability.
+            </h2>
+            <p className="text-base text-muted-foreground">
+              Both physical handovers require independent OTP confirmation so
+              donors, NGOs, and dispatch coordinators share a verified custody
+              trail.
+            </p>
+          </div>
+          <Badge variant="success" className="w-fit shrink-0">
+            Chain-of-custody checkpoints
+          </Badge>
         </div>
 
         {/* Visual Flow: Donor -> Volunteer -> NGO */}
-        <div className="mt-10 rounded-xl border border-border bg-card p-6 [box-shadow:var(--shadow-s)] sm:p-8">
+        <Card className="mt-10 p-6 [box-shadow:var(--shadow-s)] sm:p-8">
           <div className="grid items-center gap-4 md:grid-cols-5">
             <div className="flex items-center gap-3 rounded-lg border border-border bg-ivory/70 p-4 md:col-span-1">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-tint text-forest">
@@ -50,10 +61,13 @@ export function VerificationSection() {
               </div>
             </div>
 
-            <div className="hidden items-center justify-center text-forest md:flex">
+            <div
+              className="hidden items-center justify-center text-forest md:flex"
+              aria-hidden="true"
+            >
               <div className="flex items-center gap-1.5 text-xs font-medium">
                 <span className="h-px w-8 bg-border" />
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" />
               </div>
             </div>
 
@@ -66,15 +80,18 @@ export function VerificationSection() {
                   Volunteer
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Enters both codes
+                  Verifies both codes
                 </div>
               </div>
             </div>
 
-            <div className="hidden items-center justify-center text-forest md:flex">
+            <div
+              className="hidden items-center justify-center text-forest md:flex"
+              aria-hidden="true"
+            >
               <div className="flex items-center gap-1.5 text-xs font-medium">
                 <span className="h-px w-8 bg-border" />
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" />
               </div>
             </div>
 
@@ -97,10 +114,10 @@ export function VerificationSection() {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-forest">
-                    Donor checkpoint
+                    Donor pickup checkpoint
                   </span>
-                  <Badge variant="outline" className="font-mono">
-                    OTP #1
+                  <Badge variant="primary" className="font-mono">
+                    OTP #1: 4829
                   </Badge>
                 </div>
                 <CardTitle className="text-base">
@@ -109,8 +126,9 @@ export function VerificationSection() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Donor verifies the assigned volunteer when food is collected,
-                  recording the pickup timestamp and batch transfer.
+                  Donor verifies the assigned volunteer when sealed containers
+                  leave the kitchen, logging the pickup timestamp and holding
+                  temperature.
                 </p>
               </CardContent>
             </Card>
@@ -119,10 +137,10 @@ export function VerificationSection() {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-emerald">
-                    NGO checkpoint
+                    NGO delivery checkpoint
                   </span>
-                  <Badge variant="outline" className="font-mono">
-                    OTP #2
+                  <Badge variant="success" className="font-mono">
+                    OTP #2: 9154
                   </Badge>
                 </div>
                 <CardTitle className="text-base">
@@ -131,8 +149,8 @@ export function VerificationSection() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  NGO representative verifies delivery when food arrives,
-                  closing the rescue and updating verified impact metrics.
+                  NGO receiving staff confirm delivery on arrival, closing the
+                  rescue and updating traceable impact metrics.
                 </p>
               </CardContent>
             </Card>
@@ -144,8 +162,15 @@ export function VerificationSection() {
               {AUDIT_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Badge key={item.label} variant="secondary" className="gap-1.5 py-1">
-                    <Icon className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                  <Badge
+                    key={item.label}
+                    variant="secondary"
+                    className="gap-1.5 py-1"
+                  >
+                    <Icon
+                      className="h-3.5 w-3.5 text-forest"
+                      aria-hidden="true"
+                    />
                     <span>{item.label}</span>
                   </Badge>
                 );
@@ -153,14 +178,17 @@ export function VerificationSection() {
             </div>
 
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald" aria-hidden="true" />
+              <ShieldCheck
+                className="h-3.5 w-3.5 shrink-0 text-emerald"
+                aria-hidden="true"
+              />
               <span>
-                OTP confirms handover custody alongside NGO vetting, safe-use
-                deadlines, and food-handling logs.
+                UI prototype OTPs shown with NGO vetting, safe-use deadlines,
+                and thermal logs.
               </span>
             </p>
           </div>
-        </div>
+        </Card>
       </div>
     </section>
   );

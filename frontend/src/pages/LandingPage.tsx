@@ -1,14 +1,15 @@
 import { MotionConfig } from "framer-motion";
 import {
+  EscalationSection,
   FeaturesSection,
   FinalCtaSection,
   HeroSection,
   HowItWorksSection,
   ImpactSection,
-  ImpactStrip,
   LandingFooter,
   LandingNavbar,
-  RolesSection,
+  MatchingSection,
+  ProductShowcaseSection,
   VerificationSection,
 } from "@/components/landing";
 
@@ -19,9 +20,10 @@ export function LandingPage() {
         <LandingNavbar />
         <main>
           <HeroSection />
-          <ImpactStrip />
+          <ProductShowcaseSection />
           <HowItWorksSection />
-          <RolesSection />
+          <MatchingSection />
+          <EscalationSection />
           <FeaturesSection />
           <VerificationSection />
           <ImpactSection />

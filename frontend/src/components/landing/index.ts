@@ -1,10 +1,13 @@
 export { LandingNavbar } from "./LandingNavbar";
 export { HeroSection } from "./HeroSection";
-export { ImpactStrip } from "./ImpactStrip";
+export { ProductShowcaseSection } from "./ProductShowcaseSection";
 export { HowItWorksSection } from "./HowItWorksSection";
-export { RolesSection } from "./RolesSection";
+export { MatchingSection } from "./MatchingSection";
+export { EscalationSection } from "./EscalationSection";
 export { FeaturesSection } from "./FeaturesSection";
 export { VerificationSection } from "./VerificationSection";
 export { ImpactSection } from "./ImpactSection";
+export { ImpactStrip } from "./ImpactStrip";
+export { RolesSection } from "./RolesSection";
 export { FinalCtaSection } from "./FinalCtaSection";
 export { LandingFooter } from "./LandingFooter";

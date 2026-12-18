@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 
 const SECTION_LINKS = [
   { label: "How It Works", href: "#how-it-works" },
-  { label: "Our Impact", href: "#impact" },
+  { label: "Capabilities", href: "#capabilities" },
+  { label: "Impact", href: "#impact" },
   { label: "For NGOs", href: "#for-ngos" },
-  { label: "For Volunteers", href: "#for-volunteers" },
 ];
 
 export function LandingNavbar() {
@@ -30,7 +30,7 @@ export function LandingNavbar() {
         "sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow] duration-base",
         scrolled
           ? "border-b border-border bg-ivory/95 backdrop-blur-md [box-shadow:var(--shadow-s)]"
-          : "border-b border-transparent bg-ivory/80 backdrop-blur-sm"
+          : "border-b border-border/60 bg-ivory/90 backdrop-blur-sm"
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -38,10 +38,10 @@ export function LandingNavbar() {
           to="/"
           className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-ivory">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest text-ivory">
             <Leaf className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="text-base font-semibold tracking-tight text-charcoal">
+          <span className="font-display text-lg font-semibold tracking-tight text-charcoal">
             FoodRescue AI
           </span>
         </Link>
