@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layouts/AppLayout";
 import { LandingPage } from "@/pages/LandingPage";
 import { OverviewPage } from "@/pages/OverviewPage";
 import { DonorDashboardPage } from "@/pages/donor/DonorDashboardPage";
+import { ListingDetailPage } from "@/pages/donor/ListingDetailPage";
 import { NewListingPage } from "@/pages/donor/NewListingPage";
 import { NgoMarketplacePage } from "@/pages/ngo/NgoMarketplacePage";
 import { PickupDispatchPage } from "@/pages/pickup/PickupDispatchPage";
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: "/overview", element: <OverviewPage /> },
       { path: "/donor", element: <DonorDashboardPage /> },
       { path: "/donor/new", element: <NewListingPage /> },
+      { path: "/donor/listings/:id", element: <ListingDetailPage /> },
       { path: "/ngo", element: <NgoMarketplacePage /> },
       { path: "/pickups", element: <PickupDispatchPage /> },
       { path: "/volunteer", element: <VolunteerPortalPage /> },
