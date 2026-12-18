@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   BellRing,
   Bot,
@@ -11,44 +12,44 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const FEATURES = [
   {
-    title: "AI-powered food listing",
+    title: "AI-powered food intake",
     description:
-      "Extracts food categories, portion counts, allergens, and safe-use windows from quick kitchen entries.",
+      "Turn quick kitchen notes into structured food details, portion counts, dietary flags, and safe-use windows.",
     icon: Bot,
     badge: null,
   },
   {
-    title: "Intelligent NGO matching",
+    title: "Best-fit NGO matching",
     description:
-      "Ranks eligible community kitchens by travel distance, remaining meal capacity, and storage compatibility.",
+      "Rank verified community kitchens by travel distance, available capacity, and food compatibility.",
     icon: Sparkles,
-    badge: null,
+    badge: { label: "Core intelligence", variant: "primary" as const },
   },
   {
-    title: "Time-sensitive rescue alerts",
+    title: "Automatic offer escalation",
     description:
-      "Flags perishable batches approaching expiry so dispatchers and kitchens act before food quality drops.",
+      "If an NGO does not respond, move the offer to the next eligible receiver while the safe window remains open.",
     icon: BellRing,
-    badge: { label: "Urgency alert", variant: "warning" as const },
+    badge: { label: "Time-critical", variant: "warning" as const },
   },
   {
-    title: "Volunteer assignment",
+    title: "Volunteer dispatch",
     description:
-      "Matches accepted donations with nearby volunteers and provides clear pickup bay and shelter instructions.",
+      "Connect accepted donations to local volunteers with clear pickup points and delivery instructions.",
     icon: UserCheck,
     badge: null,
   },
   {
     title: "Dual OTP verification",
     description:
-      "Records donor-side collection confirmation and NGO-side delivery confirmation for every rescue.",
+      "Confirm collection at the donor and delivery at the receiving NGO with separate checkpoints.",
     icon: KeyRound,
     badge: { label: "Two checkpoints", variant: "success" as const },
   },
   {
-    title: "End-to-end rescue tracking",
+    title: "Rescue audit trail",
     description:
-      "Follows each rescue from initial surplus listing and NGO acceptance through volunteer handover completion.",
+      "Follow each donation from listing and matching through pickup, delivery, and impact reporting.",
     icon: Route,
     badge: null,
   },
@@ -56,43 +57,77 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-      <div className="max-w-2xl space-y-2">
-        <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-          Built for time-critical food logistics
-        </h2>
-        <p className="text-base text-muted-foreground">
-          Six practical capabilities focused on moving edible surplus safely
-          before safe-use deadlines pass.
-        </p>
-      </div>
+    <section
+      id="capabilities"
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
+    >
+      <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:sticky lg:top-28 lg:h-fit"
+        >
+          <h2 className="max-w-md font-display text-4xl font-medium leading-[1.04] tracking-tight text-charcoal sm:text-5xl">
+            Built around the moments that matter.
+          </h2>
+          <p className="mt-5 max-w-sm text-base leading-7 text-muted-foreground">
+            Every capability serves one outcome: move safe surplus to the right
+            people before time runs out.
+          </p>
+          <div className="mt-8 hidden h-px w-24 bg-forest/30 lg:block" />
+          <p className="mt-4 hidden max-w-xs text-xs leading-6 text-muted-foreground lg:block">
+            From the first food detail to the final verified handover, the
+            workflow stays connected.
+          </p>
+        </motion.div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map((feature) => {
-          const Icon = feature.icon;
-          return (
-            <Card key={feature.title}>
-              <CardHeader className="gap-3 pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sage-tint text-forest">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  {feature.badge ? (
-                    <Badge variant={feature.badge.variant}>
-                      {feature.badge.label}
-                    </Badge>
-                  ) : null}
-                </div>
-                <CardTitle className="text-base">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FEATURES.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{
+                  duration: 0.48,
+                  delay: (index % 2) * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <Card className="group h-full min-h-56 overflow-hidden transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-forest/20 hover:[box-shadow:var(--shadow-m)]">
+                  <CardHeader className="gap-4 pb-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sage-tint text-forest transition-colors duration-300 group-hover:bg-forest group-hover:text-white">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      {feature.badge ? (
+                        <Badge variant={feature.badge.variant}>
+                          {feature.badge.label}
+                        </Badge>
+                      ) : (
+                        <span className="font-mono text-[10px] text-muted-foreground/60">
+                          0{index + 1}
+                        </span>
+                      )}
+                    </div>
+                    <CardTitle className="text-base">
+                      {feature.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-6 text-muted-foreground">
+                      {feature.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
