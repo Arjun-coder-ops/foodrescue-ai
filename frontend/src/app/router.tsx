@@ -6,6 +6,7 @@ import { DonorDashboardPage } from "@/pages/donor/DonorDashboardPage";
 import { ListingDetailPage } from "@/pages/donor/ListingDetailPage";
 import { NewListingPage } from "@/pages/donor/NewListingPage";
 import { NgoMarketplacePage } from "@/pages/ngo/NgoMarketplacePage";
+import { OfferDetailPage } from "@/pages/ngo/OfferDetailPage";
 import { PickupDispatchPage } from "@/pages/pickup/PickupDispatchPage";
 import { VolunteerPortalPage } from "@/pages/volunteer/VolunteerPortalPage";
 import { ImpactAnalyticsPage } from "@/pages/impact/ImpactAnalyticsPage";
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: "/donor/new", element: <NewListingPage /> },
       { path: "/donor/listings/:id", element: <ListingDetailPage /> },
       { path: "/ngo", element: <NgoMarketplacePage /> },
+      { path: "/ngo/offers/:id", element: <OfferDetailPage /> },
       { path: "/pickups", element: <PickupDispatchPage /> },
       { path: "/volunteer", element: <VolunteerPortalPage /> },
       { path: "/impact", element: <ImpactAnalyticsPage /> },
