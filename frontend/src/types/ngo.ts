@@ -19,4 +19,10 @@ export interface NgoOrganization {
   hotHoldingAvailable: boolean;
   acceptedCategories: FoodCategory[];
   activeWinterPrograms: string[];
+  acceptsNonVeg?: boolean;
+  acceptanceRatePercent?: number;
+  distanceKmFromHub?: number;
+  estimatedTravelMinutes?: number;
+  submittedDocuments?: string[];
+  reviewNote?: string;
 }

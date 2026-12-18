@@ -20,3 +20,16 @@ export type {
   CategoryRescueBreakdown,
   WinterImpactSummary,
 } from "./impact";
+export type {
+  DietaryPreference,
+  MatchingFactorScore,
+  MatchingCandidateResult,
+  EscalationEvent,
+  EscalationWorkflowStatus,
+  EscalationWorkflowState,
+  DeliveryProof,
+  AdminReviewRecord,
+  VoiceExtractionPreview,
+  AlgorithmComparisonResult,
+  CitySimulationSummary,
+} from "./rescue-workflow";
