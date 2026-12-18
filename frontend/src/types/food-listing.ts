@@ -41,6 +41,7 @@ export interface FoodListing {
   category: FoodCategory;
   storage: StorageRequirement;
   dietaryTags: DietaryTag[];
+  dietaryPreference?: "veg" | "non_veg" | "mixed";
   allergens: string[];
   quantityKg: number;
   estimatedMeals: number;
@@ -48,10 +49,16 @@ export interface FoodListing {
   targetTempCelsius: string;
   pickupAddress: string;
   district: string;
+  pickupInstructions?: string;
+  preparedAt?: string;
   pickupWindowStart: string;
   pickupWindowEnd: string;
   expiresAt: string;
   status: ListingStatus;
   aiUrgencyScore: number;
+  imageUrl?: string;
+  donorOtp?: string;
+  ngoOtp?: string;
+  flaggedReason?: string | null;
   createdAt: string;
 }

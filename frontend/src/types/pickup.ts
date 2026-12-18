@@ -1,3 +1,5 @@
+import type { DeliveryProof } from "./rescue-workflow";
+
 /** Cold-chain and dispatch lifecycle states for an active rescue pickup. */
 export type PickupStatus =
   | "scheduled"
@@ -45,4 +47,6 @@ export interface Pickup {
   estimatedMeals: number;
   status: PickupStatus;
   checkpoints: PickupCheckpoint[];
+  instructions?: string;
+  deliveryProof?: DeliveryProof;
 }
