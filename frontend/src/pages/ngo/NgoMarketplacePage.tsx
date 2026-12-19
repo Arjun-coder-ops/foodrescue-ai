@@ -1,49 +1,50 @@
 import { Building2 } from "lucide-react";
-import { ModulePlaceholderCard, PageHeader } from "@/components/common";
-import { NgoOrganizationCard, RescueOfferCard } from "@/components/ngo";
-import { mockNgos, mockRescueOffers } from "@/data";
+import ngoImage from "@/assets/stitch-ngos.jpg";
+import {
+  LocalDataNote,
+  SectionTitle,
+  WorkspaceHero,
+} from "@/components/workspace";
+import { Card, CardContent } from "@/components/ui/card";
+import { LinkButton } from "@/components/common";
 
 export function NgoMarketplacePage() {
   return (
     <>
-      <PageHeader
-        title="NGO Matching"
-        description="Placeholder module for verified shelters and community kitchens reviewing AI-matched surplus offers."
+      <WorkspaceHero
+        image={ngoImage}
+        alt="Community kitchen staff preparing meals"
+        title="Kitchen food matches"
+        description="Review available food and coordinate intake with your kitchen team."
+        action={
+          <LinkButton to="/pickups" variant="outline">
+            View dispatch
+          </LinkButton>
+        }
       />
 
-      <ModulePlaceholderCard
-        title="NGO & AI matching starter route"
-        summary="Connect verified NGOs with nearby surplus listings based on capacity, cold storage, and dietary needs."
-        ownerScope="NGO Module"
-        icon={Building2}
-        plannedTasks={[
-          "Accept or decline AI-recommended rescue offers",
-          "Filter surplus by halal, vegetarian, or hot-hold fit",
-          "Update nightly shelter meal capacity & storage",
-          "Display verified NGO directory and onboarding status",
-        ]}
-      />
+      <LocalDataNote>
+        Listings are local to the account that created them. Shared matching will be enabled after the AWS records API is chosen and connected.
+      </LocalDataNote>
 
-      <section aria-label="Sample rescue offers" className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          Sample rescue offers
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {mockRescueOffers.map((offer) => (
-            <RescueOfferCard key={offer.id} offer={offer} />
-          ))}
-        </div>
-      </section>
-
-      <section aria-label="Verified NGO partners" className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          Sample verified NGOs
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {mockNgos.slice(0, 2).map((ngo) => (
-            <NgoOrganizationCard key={ngo.id} ngo={ngo} />
-          ))}
-        </div>
+      <section className="space-y-4">
+        <SectionTitle
+          title="Available food"
+          description="New shared listings will appear here when the records service is connected."
+        />
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-tint text-forest">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-medium">No shared listings yet</p>
+              <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                Donor records created in this prototype are not sent to AWS or visible to other accounts.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </section>
     </>
   );

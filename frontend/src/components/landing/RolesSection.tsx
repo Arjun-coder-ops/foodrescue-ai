@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, HandHeart, UtensilsCrossed } from "lucide-react";
-import heroKitchenImg from "@/assets/hero-food-rescue.jpg";
-import ngoKitchenImg from "@/assets/ngo-kitchen.jpg";
-import winterHandoffImg from "@/assets/winter-handoff.jpg";
+import donorKitchenImg from "@/assets/stitch-donors.jpg";
+import ngoKitchenImg from "@/assets/stitch-ngos.jpg";
+import volunteerHandoffImg from "@/assets/stitch-volunteers.jpg";
 import { LinkButton } from "@/components/common";
 import {
   Card,
@@ -18,36 +18,36 @@ const ROLES = [
     eyebrow: "Food donors",
     title: "Restaurants, hotels, caterers & events",
     description:
-      "Publish unserved trays or fresh surplus in under two minutes with safe-use windows and donor-side pickup OTP verification.",
-    cta: "Donate Surplus Food",
-    to: "/donor",
+      "Create a listing with food details, allergens, storage needs, and a donor-provided safe-use window.",
+    cta: "Sign in",
+    to: "/auth/sign-in",
     icon: UtensilsCrossed,
-    image: heroKitchenImg,
-    imageAlt: "Hospitality kitchen team packing stainless surplus food trays",
+    image: donorKitchenImg,
+    imageAlt: "Kitchen team packing prepared surplus meals for rescue",
   },
   {
     id: "for-ngos",
     eyebrow: "NGOs & community kitchens",
     title: "Verified shelters & meal programs",
     description:
-      "Accept AI-matched donations aligned to dietary needs, evening capacity, and cold or hot holding equipment.",
-    cta: "Explore NGO Matching",
-    to: "/ngo",
+      "Review shared food offers when the secured records service is available.",
+    cta: "Sign in",
+    to: "/auth/sign-in",
     icon: Building2,
     image: ngoKitchenImg,
-    imageAlt: "Community kitchen staff arranging warm vegetable stew bowls",
+    imageAlt: "Community kitchen volunteers sorting vegetables and meal trays",
   },
   {
     id: "for-volunteers",
     eyebrow: "Volunteers",
     title: "Local collection & delivery drivers",
     description:
-      "Claim nearby winter rescue routes with clear pickup deadlines, thermal carrier notes, and dual-OTP handover confirmation.",
-    cta: "Become a Volunteer",
-    to: "/volunteer",
+      "Coordinate collection and delivery routes after a partner shares a rescue record.",
+    cta: "Sign in",
+    to: "/auth/sign-in",
     icon: HandHeart,
-    image: winterHandoffImg,
-    imageAlt: "Volunteer courier handing a thermal food carrier to a shelter coordinator",
+    image: volunteerHandoffImg,
+    imageAlt: "Volunteer loading insulated food carriers for delivery",
   },
 ];
 

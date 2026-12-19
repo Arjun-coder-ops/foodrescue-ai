@@ -37,21 +37,21 @@ export interface FoodListing {
   description: string;
   donorId: string;
   donorName: string;
-  donorVenueType: "restaurant" | "hotel" | "caterer" | "event_organizer";
+  donorVenueType?: "restaurant" | "hotel" | "caterer" | "event_organizer";
   category: FoodCategory;
   storage: StorageRequirement;
   dietaryTags: DietaryTag[];
   allergens: string[];
   quantityKg: number;
   estimatedMeals: number;
-  packagingSummary: string;
+  packagingSummary?: string;
   targetTempCelsius: string;
   pickupAddress: string;
   district: string;
-  pickupWindowStart: string;
-  pickupWindowEnd: string;
+  pickupWindowStart?: string;
+  pickupWindowEnd?: string;
   expiresAt: string;
   status: ListingStatus;
-  aiUrgencyScore: number;
+  aiUrgencyScore?: number;
   createdAt: string;
 }

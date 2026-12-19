@@ -16,7 +16,7 @@ export function FinalCtaSection() {
 
         <div className="flex flex-wrap items-center gap-3">
           <LinkButton
-            to="/donor/new"
+            to="/get-started"
             size="lg"
             className="bg-ivory text-forest hover:bg-sage-tint"
           >
@@ -24,7 +24,7 @@ export function FinalCtaSection() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>
           <LinkButton
-            to="/volunteer"
+            to="/auth/sign-in"
             size="lg"
             variant="outline"
             className="border-ivory/35 bg-transparent text-ivory hover:bg-ivory/10"

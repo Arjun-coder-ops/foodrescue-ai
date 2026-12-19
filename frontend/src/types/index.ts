@@ -7,6 +7,7 @@ export type {
   ListingStatus,
 } from "./food-listing";
 export type { NgoOrganization, VerificationStatus } from "./ngo";
+export type { EventPreAlert, EventPreAlertDraft } from "./event-pre-alert";
 export type { RescueOffer, OfferStatus, MatchFactor } from "./rescue-offer";
 export type {
   Pickup,

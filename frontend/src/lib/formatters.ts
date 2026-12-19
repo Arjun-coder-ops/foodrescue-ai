@@ -20,7 +20,12 @@ export function formatMeals(meals: number): string {
 }
 
 /** Format a pickup time window from two ISO timestamps (HH:mm - HH:mm). */
-export function formatTimeWindow(startIso: string, endIso: string): string {
+export function formatTimeWindow(
+  startIso?: string,
+  endIso?: string,
+): string {
+  if (!startIso || !endIso) return "Pickup time not set";
+
   const fmt = new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",

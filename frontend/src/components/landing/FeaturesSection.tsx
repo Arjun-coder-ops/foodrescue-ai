@@ -59,11 +59,11 @@ export function FeaturesSection() {
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
       <div className="max-w-2xl space-y-2">
         <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-          Built for time-critical food logistics
+          Designed for time-critical food logistics
         </h2>
         <p className="text-base text-muted-foreground">
-          Six practical capabilities focused on moving edible surplus safely
-          before safe-use deadlines pass.
+          These shared-operation capabilities are planned and require the secured
+          AWS records service before they can be used.
         </p>
       </div>
 

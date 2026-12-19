@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import winterHandoffImg from "@/assets/winter-handoff.jpg";
+import winterHandoffImg from "@/assets/stitch-impact-handoff.jpg";
 import { LinkButton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 
@@ -21,7 +21,7 @@ export function ImpactSection() {
           <figure className="overflow-hidden rounded-xl border border-border bg-ivory [box-shadow:var(--shadow-m)]">
             <img
               src={winterHandoffImg}
-              alt="Volunteer courier handing an insulated thermal food carrier to a community kitchen coordinator at twilight"
+              alt="Kitchen volunteer handing a meal to a neighbor at a community kitchen entrance"
               className="aspect-[4/3] w-full object-cover"
             />
           </figure>
@@ -54,8 +54,8 @@ export function ImpactSection() {
           </ul>
 
           <div className="pt-2">
-            <LinkButton to="/impact" variant="outline">
-              Explore Our Impact
+            <LinkButton to="/get-started" variant="outline">
+              Join the network
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>
           </div>

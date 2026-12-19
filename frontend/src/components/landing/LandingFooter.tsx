@@ -31,13 +31,13 @@ export function LandingFooter() {
                 </a>
               </li>
               <li>
-                <a href="#impact" className="hover:text-forest">
-                  Our Impact
+                <a href="#roles" className="hover:text-forest">
+                  Partner roles
                 </a>
               </li>
               <li>
-                <Link to="/overview" className="hover:text-forest">
-                  Starter Workspace
+                <Link to="/get-started" className="hover:text-forest">
+                  Request access
                 </Link>
               </li>
               <li>
@@ -54,17 +54,17 @@ export function LandingFooter() {
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
-                <Link to="/donor" className="hover:text-forest">
+                <Link to="/auth/sign-in" className="hover:text-forest">
                   Food Donors Portal
                 </Link>
               </li>
               <li>
-                <Link to="/donor/new" className="hover:text-forest">
+                <Link to="/auth/sign-in" className="hover:text-forest">
                   Donate Surplus Food
                 </Link>
               </li>
               <li>
-                <Link to="/ngo" className="hover:text-forest">
+                <Link to="/auth/sign-in" className="hover:text-forest">
                   NGOs &amp; Community Kitchens
                 </Link>
               </li>
@@ -77,18 +77,13 @@ export function LandingFooter() {
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
-                <Link to="/volunteer" className="hover:text-forest">
+                <Link to="/auth/sign-in" className="hover:text-forest">
                   Become a Volunteer
                 </Link>
               </li>
               <li>
-                <Link to="/pickups" className="hover:text-forest">
+                <Link to="/auth/sign-in" className="hover:text-forest">
                   Pickup Dispatch Routes
-                </Link>
-              </li>
-              <li>
-                <Link to="/impact" className="hover:text-forest">
-                  Impact Analytics
                 </Link>
               </li>
             </ul>
@@ -99,10 +94,7 @@ export function LandingFooter() {
           <span>
             FoodRescue AI — Intelligent Winter Food Rescue
           </span>
-          <span>
-            Hackathon project prototype · All figures shown are illustrative demo
-            data
-          </span>
+          <span>Accounts are provided by partner coordinators.</span>
         </div>
       </div>
     </footer>

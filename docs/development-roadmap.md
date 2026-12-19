@@ -1,16 +1,18 @@
 # FoodRescue AI Development Roadmap
 
-## Phase 1 — Foundation & Landing Page (Current)
-- Monorepo layout (`frontend/`, `backend/`, `infrastructure/`, `docs/`, `.github/`)
-- Design system (`#174D38`, `#246B4A`, `#F7F5EF`, `#202720`, `#E5EDE5`, `Newsreader` + `Geist Variable`)
-- 10-section editorial landing page (`/`), working placeholder routes, and reusable module starters
+## Current — Frontend and identity foundation
+- Responsive public landing and photo-led role workspaces using the FoodRescue design system.
+- AWS Cognito sign-in, temporary-password completion, password recovery, profile name updates, password changes, and group-based workspace routing are wired through Amplify Auth.
+- Self-registration, public admin entry, seeded operational data, and analytics have been removed.
+- Listing and event forms create temporary records in the current browser session only. Cognito must be configured privately before sign-in can be exercised against a real user pool.
 
-## Phase 2 — Role Dashboards (Next)
-- **Donor Dashboard (`feature/donor-dashboard`):** AI-assisted surplus listing intake, expiry countdowns, donor-side pickup OTP display.
-- **NGO Dashboard (`feature/ngo-dashboard`):** AI-matched surplus feed, dietary/capacity filters, offer acceptance, NGO-side delivery OTP confirmation.
-- **Volunteer Dashboard (`feature/volunteer-dashboard`):** Open route claims, pickup/delivery checklist, dual-OTP input verification.
-- **Impact & Admin (`feature/impact-admin`):** Recharts time-series analytics, NGO verification queue, audit log review.
+## Next — AWS records service (service choice pending)
+- Select the AWS database and API approach before implementing shared listings or cross-role workflows.
+- Add server-side Cognito JWT validation and role authorization.
+- Persist donor profiles, food listings, NGO records, matches, route assignments, and audit history.
+- Implement server-verified pickup and delivery OTP checkpoints and photo storage.
 
-## Phase 3 — Backend & AI Integration (Deferred)
-- API endpoints in `backend/` for listings, AI food extraction, NGO ranking, volunteer dispatch, and OTP verification.
-- Deployment pipelines and environment configuration in `infrastructure/`.
+## Later — Matching, AI, and impact
+- Add food structuring, dietary and capacity checks, and distance-aware matching.
+- Define operational food-safety and verification rules before surfacing matching or impact claims.
+- Add impact reporting only when records are persisted and metrics can be computed from verified events.

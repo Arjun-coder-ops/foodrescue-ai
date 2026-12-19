@@ -26,13 +26,13 @@ export function VerificationSection() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-2xl space-y-2.5">
           <h2 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Trusted food handover, verified twice
+            Planned food handover verification
           </h2>
           <p className="text-base text-muted-foreground">
-            Both handovers must be independently verified so donors, receiving
-            kitchens, and coordinators share an accurate record of transfer.
+            Server-verified handovers are planned. They require a secured AWS
+            records service before any transfer can be treated as confirmed.
           </p>
-          <Badge variant="success">Chain-of-custody checkpoints</Badge>
+          <Badge variant="secondary">Not connected yet</Badge>
         </div>
 
         {/* Visual Flow: Donor -> Volunteer -> NGO */}
@@ -155,8 +155,7 @@ export function VerificationSection() {
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald" aria-hidden="true" />
               <span>
-                OTP confirms handover custody alongside NGO vetting, safe-use
-                deadlines, and food-handling logs.
+                OTP records the handoff; it does not certify food safety.
               </span>
             </p>
           </div>

@@ -1,33 +1,46 @@
 import { HandHeart } from "lucide-react";
-import { ModulePlaceholderCard, PageHeader } from "@/components/common";
-import { PickupRouteCard } from "@/components/pickup";
-import { mockPickups } from "@/data";
+import volunteerImage from "@/assets/stitch-volunteers.jpg";
+import { LocalDataNote, SectionTitle, WorkspaceHero } from "@/components/workspace";
+import { Card, CardContent } from "@/components/ui/card";
+import { LinkButton } from "@/components/common";
 
 export function VolunteerPortalPage() {
   return (
     <>
-      <PageHeader
-        title="Volunteer Courier Hub"
-        description="Placeholder module for local volunteers claiming nearby surplus pickups and completing dual-OTP handovers."
+      <WorkspaceHero
+        image={volunteerImage}
+        alt="Volunteer carrying an insulated food container"
+        title="Volunteer routes"
+        description="Coordinate safe collection and delivery with local food partners."
+        action={
+          <LinkButton to="/pickups" variant="outline">
+            Open dispatch
+          </LinkButton>
+        }
       />
 
-      <ModulePlaceholderCard
-        title="Volunteer module starter route"
-        summary="Build volunteer onboarding, open rescue route claims, and donor/NGO OTP entry screens here."
-        ownerScope="Volunteer Module"
-        icon={HandHeart}
-        plannedTasks={[
-          "Claim nearby rescue dispatches by vehicle type",
-          "Enter donor-side pickup OTP at collection",
-          "Enter NGO-side delivery OTP at shelter drop-off",
-          "Track completed volunteer rescues and hours",
-        ]}
-      />
+      <LocalDataNote>
+        Volunteer routes will be shared through the AWS records API once that service is selected and connected.
+      </LocalDataNote>
 
-      <section aria-label="Sample volunteer routes" className="grid gap-4 md:grid-cols-2">
-        {mockPickups.slice(0, 2).map((pickup) => (
-          <PickupRouteCard key={pickup.id} pickup={pickup} />
-        ))}
+      <section className="space-y-4">
+        <SectionTitle
+          title="Open routes"
+          description="Routes appear here after a kitchen accepts a food listing."
+        />
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-tint text-forest">
+              <HandHeart className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-medium">No routes are available</p>
+              <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                No rescue records have been shared with this account yet.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </section>
     </>
   );

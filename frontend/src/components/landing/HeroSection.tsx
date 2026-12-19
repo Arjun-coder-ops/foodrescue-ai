@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import heroKitchenImg from "@/assets/hero-food-rescue.jpg";
+import heroKitchenImg from "@/assets/stitch-hero-kitchen.jpg";
 import { LinkButton } from "@/components/common";
 
 export function HeroSection() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16">
+    <section className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl items-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
       <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -14,22 +14,21 @@ export function HeroSection() {
           className="space-y-6 lg:col-span-6"
         >
           <h1 className="font-display text-4xl font-medium leading-[1.08] tracking-tight text-charcoal sm:text-5xl lg:text-[3.35rem]">
-            Good Food Deserves a Second Destination.
+            Rescue surplus food before it expires.
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Rescue surplus food before it goes to waste. Connect food donors,
-            verified NGOs and local volunteers to deliver food where it matters
-            most.
+            Deadline-aware matching connects donor kitchens to verified NGOs
+            and local volunteers before safe-use windows close.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <LinkButton to="/donor/new" size="lg">
-              Donate Surplus Food
+            <LinkButton to="/auth/sign-in" size="lg">
+              Post surplus food
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>
-            <LinkButton to="/volunteer" variant="outline" size="lg">
-              Become a Volunteer
+            <LinkButton to="/get-started" variant="outline" size="lg">
+              Join a rescue route
             </LinkButton>
           </div>
 
@@ -38,7 +37,7 @@ export function HeroSection() {
               className="h-4 w-4 shrink-0 text-emerald"
               aria-hidden="true"
             />
-            <span>Verified handovers. Two OTP checkpoints.</span>
+            <span>Invitation-only partner accounts.</span>
           </div>
         </motion.div>
 
@@ -51,13 +50,13 @@ export function HeroSection() {
           <figure className="overflow-hidden rounded-xl border border-border bg-card [box-shadow:var(--shadow-m)]">
             <img
               src={heroKitchenImg}
-              alt="Culinary staff sealing stainless pans of surplus prepared meals and crates of winter root vegetables for community food rescue"
+              alt="Kitchen staff preparing surplus meals and fresh produce in stainless trays"
               className="aspect-[16/10] w-full object-cover"
               loading="eager"
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-              <span>Prepared kitchen surplus packed for evening distribution</span>
-              <span className="font-mono text-forest">Safe-use verified</span>
+              <span>Surplus prepared for community pickup</span>
+              <span className="font-medium text-forest">Food prepared for collection</span>
             </figcaption>
           </figure>
         </motion.div>

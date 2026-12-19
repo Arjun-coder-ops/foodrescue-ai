@@ -41,8 +41,8 @@ export function HowItWorksSection() {
           How FoodRescue AI works
         </h2>
         <p className="text-base text-muted-foreground">
-          A clear four-step coordination flow connecting kitchens, receiving
-          organizations, and volunteer couriers.
+          This is the intended rescue flow. Matching, dispatch, and verified
+          handovers are not enabled until the secured records service is connected.
         </p>
       </div>
 

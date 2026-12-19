@@ -1,22 +1,21 @@
-import { useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useState, type ComponentType } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { signOut } from "aws-amplify/auth";
 import { MotionConfig, motion } from "framer-motion";
 import {
-  BarChart3,
   Building2,
   HandHeart,
-  LayoutDashboard,
   Leaf,
   Menu,
-  Moon,
   PackagePlus,
-  Plus,
-  Snowflake,
-  Sun,
+  Settings,
+  ShieldCheck,
   Truck,
 } from "lucide-react";
+import { useAuth } from "@/app/auth/AuthProvider";
 import { LinkButton } from "@/components/common";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -34,56 +33,80 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { useTheme } from "@/components/theme-provider";
-import { defaultActiveUser } from "@/data";
 import { cn } from "@/lib/utils";
+import type { UserRole } from "@/types";
 
 interface NavDestination {
   label: string;
   to: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string }>;
   end?: boolean;
 }
 
-const PRIMARY_NAV: NavDestination[] = [
-  { label: "Overview", to: "/overview", icon: LayoutDashboard, end: true },
-  { label: "Donor Surplus", to: "/donor", icon: PackagePlus, end: true },
-  { label: "NGO Matching", to: "/ngo", icon: Building2 },
-  { label: "Pickup Dispatch", to: "/pickups", icon: Truck },
-  { label: "Volunteers", to: "/volunteer", icon: HandHeart },
-  { label: "Impact Analytics", to: "/impact", icon: BarChart3 },
-];
+const ROLE_LABELS: Record<UserRole, string> = {
+  donor: "Food donor",
+  ngo: "Community kitchen",
+  courier: "Volunteer",
+  admin: "Administrator",
+};
+
+function primaryNav(role: UserRole): NavDestination[] {
+  switch (role) {
+    case "donor":
+      return [
+        { label: "Food batches", to: "/donor", icon: PackagePlus, end: true },
+        { label: "Pickup dispatch", to: "/pickups", icon: Truck },
+      ];
+    case "ngo":
+      return [
+        { label: "Food matches", to: "/ngo", icon: Building2, end: true },
+        { label: "Pickup dispatch", to: "/pickups", icon: Truck },
+      ];
+    case "courier":
+      return [
+        { label: "Volunteer routes", to: "/volunteer", icon: HandHeart, end: true },
+        { label: "Pickup dispatch", to: "/pickups", icon: Truck },
+      ];
+    case "admin":
+      return [{ label: "Partner review", to: "/admin", icon: ShieldCheck, end: true }];
+  }
+}
 
 function BrandMark() {
   return (
-    <NavLink to="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground [box-shadow:var(--shadow-s)]">
-        <Leaf className="h-4 w-4" aria-hidden="true" />
-      </div>
-      <div className="min-w-0">
-        <div className="truncate text-sm font-semibold tracking-tight text-foreground">
-          FoodRescue AI
-        </div>
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Snowflake className="h-3 w-3 text-emerald" aria-hidden="true" />
-          <span className="truncate">Winter Operations</span>
-        </div>
-      </div>
+    <NavLink
+      to="/"
+      className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+        <Leaf className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold tracking-tight text-foreground">
+          FoodRescue
+        </span>
+        <span className="block truncate text-xs text-muted-foreground">
+          Winter rescue network
+        </span>
+      </span>
     </NavLink>
   );
 }
 
-interface SidebarNavLinksProps {
+function SidebarNavLinks({
+  role,
+  onNavigate,
+}: {
+  role: UserRole;
   onNavigate?: () => void;
-}
-
-function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
+}) {
+  const links = primaryNav(role);
   return (
     <>
       <SidebarGroup>
-        <SidebarGroupLabel>Modules</SidebarGroupLabel>
-        <nav aria-label="Primary modules" className="flex flex-col gap-1">
-          {PRIMARY_NAV.map((item) => {
+        <SidebarGroupLabel className="px-3 pb-2">Workspace</SidebarGroupLabel>
+        <nav aria-label="Primary workspace" className="flex flex-col gap-1">
+          {links.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -93,11 +116,11 @@ function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-fast",
+                    "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-fast",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                     isActive
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium [box-shadow:var(--shadow-s)]"
-                      : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
+                      ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                      : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
                   )
                 }
               >
@@ -106,165 +129,181 @@ function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
               </NavLink>
             );
           })}
+          <NavLink
+            to="/settings"
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              cn(
+                "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-fast",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                isActive
+                  ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+              )
+            }
+          >
+            <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Profile settings</span>
+          </NavLink>
         </nav>
       </SidebarGroup>
 
-      <Separator className="my-2" />
-
-      <SidebarGroup>
-        <SidebarGroupLabel>Quick actions</SidebarGroupLabel>
-        <LinkButton
-          to="/donor/new"
-          className="w-full justify-start"
-          onClick={onNavigate}
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Post surplus food
-        </LinkButton>
-      </SidebarGroup>
+      {role === "donor" ? (
+        <>
+          <Separator className="my-3" />
+          <SidebarGroup>
+            <SidebarGroupLabel className="px-3 pb-2">Quick action</SidebarGroupLabel>
+            <LinkButton
+              to="/donor/new"
+              size="default"
+              className="w-full justify-start rounded-lg"
+              onClick={onNavigate}
+            >
+              <PackagePlus className="h-4 w-4" aria-hidden="true" />
+              List surplus food
+            </LinkButton>
+          </SidebarGroup>
+        </>
+      ) : null}
     </>
   );
 }
 
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const [signOutError, setSignOutError] = useState("");
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, refresh } = useAuth();
 
-  const isDark =
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (!user?.role) return null;
 
-  const toggleTheme = () => {
-    setTheme(isDark ? "light" : "dark");
+  const handleSignOut = async () => {
+    setSignOutError("");
+    try {
+      await signOut();
+      await refresh();
+      navigate("/auth/sign-in", { replace: true });
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : "Sign out could not be completed.",
+      );
+    }
   };
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-svh w-full bg-background text-foreground">
-        {/* Desktop Sidebar */}
         <Sidebar className="sticky top-0 hidden h-svh w-[var(--layout-sidebar)] shrink-0 lg:flex">
-          <SidebarHeader className="justify-between py-4">
+          <SidebarHeader className="border-b-0 px-5 py-5">
             <BrandMark />
           </SidebarHeader>
-
-          <SidebarContent className="px-3 py-3">
-            <SidebarNavLinks />
+          <SidebarContent className="px-3 py-5">
+            <SidebarNavLinks role={user.role} />
           </SidebarContent>
-
-          <SidebarFooter className="flex items-center justify-between gap-2 py-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-sage-tint text-forest text-xs font-semibold">
-                  {defaultActiveUser.avatarInitials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-foreground">
-                  {defaultActiveUser.name}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {defaultActiveUser.organizationName}
-                </p>
-              </div>
+          <SidebarFooter className="space-y-3 px-4 py-4">
+            <div className="rounded-xl border border-border bg-background p-3">
+              <p className="truncate text-sm font-medium text-foreground">
+                {user.name || user.email}
+              </p>
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {ROLE_LABELS[user.role]}
+              </p>
+              <Badge variant="secondary" className="mt-3">
+                Local test records
+              </Badge>
             </div>
             <Button
               variant="ghost"
-              size="icon-sm"
-              onClick={toggleTheme}
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              size="sm"
+              className="w-full justify-start"
+              onClick={() => void handleSignOut()}
             >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
+              Sign out
             </Button>
           </SidebarFooter>
         </Sidebar>
 
-        {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Mobile / Tablet Top Header */}
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur-md lg:hidden">
-            <div className="flex items-center gap-2.5">
-              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="icon-sm"
-                      aria-label="Open navigation menu"
-                    />
-                  }
-                >
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                </SheetTrigger>
-                <SheetContent side="left" className="flex w-72 flex-col p-0">
-                  <SheetHeader className="border-b border-border px-4 py-4">
-                    <SheetTitle className="text-left">
-                      <BrandMark />
-                    </SheetTitle>
-                  </SheetHeader>
-                  <div className="flex-1 overflow-y-auto px-3 py-3">
-                    <SidebarNavLinks onNavigate={() => setMobileOpen(false)} />
-                  </div>
-                  <div className="flex items-center justify-between border-t border-border px-4 py-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-sage-tint text-forest text-xs font-semibold">
-                          {defaultActiveUser.avatarInitials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-foreground">
-                          {defaultActiveUser.name}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {defaultActiveUser.organizationName}
-                        </p>
-                      </div>
+          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-2 backdrop-blur sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="lg:hidden">
+                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label="Open workspace navigation"
+                      />
+                    }
+                  >
+                    <Menu className="h-4 w-4" aria-hidden="true" />
+                  </SheetTrigger>
+                  <SheetContent side="left" className="flex w-72 flex-col p-0">
+                    <SheetHeader className="border-b border-border px-4 py-5">
+                      <SheetTitle className="text-left">
+                        <BrandMark />
+                      </SheetTitle>
+                    </SheetHeader>
+                    <div className="flex-1 overflow-y-auto px-3 py-4">
+                      <SidebarNavLinks
+                        role={user.role}
+                        onNavigate={() => setMobileOpen(false)}
+                      />
                     </div>
-                  </div>
-                </SheetContent>
-              </Sheet>
-              <BrandMark />
+                    <div className="border-t border-border px-4 py-4">
+                      <p className="truncate text-sm font-medium">
+                        {user.name || user.email}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {ROLE_LABELS[user.role]}
+                      </p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-2 px-0"
+                        onClick={() => void handleSignOut()}
+                      >
+                        Sign out
+                      </Button>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              </div>
+              <div className="hidden items-center gap-2 lg:flex">
+                <span className="text-sm text-muted-foreground">
+                  {ROLE_LABELS[user.role]} workspace
+                </span>
+              </div>
+              <div className="min-w-0 lg:hidden">
+                <BrandMark />
+              </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={toggleTheme}
-                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              >
-                {isDark ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
-              </Button>
-              <LinkButton to="/donor/new" size="sm">
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Post surplus
-              </LinkButton>
-            </div>
+            <LinkButton to="/settings" variant="outline" size="sm">
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Profile settings</span>
+              <span className="sm:hidden">Settings</span>
+            </LinkButton>
           </header>
 
-          {/* Page Content */}
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.19, 1, 0.22, 1] }}
-              className="mx-auto w-full max-w-6xl space-y-8"
-            >
-              <Outlet />
-            </motion.div>
+          <main className="flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-8">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
+              {signOutError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{signOutError}</AlertDescription>
+                </Alert>
+              ) : null}
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.19, 1, 0.22, 1] }}
+                className="space-y-6"
+              >
+                <Outlet />
+              </motion.div>
+            </div>
           </main>
         </div>
       </div>

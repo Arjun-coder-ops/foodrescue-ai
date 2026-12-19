@@ -1,33 +1,40 @@
 import { Truck } from "lucide-react";
-import { ModulePlaceholderCard, PageHeader } from "@/components/common";
-import { PickupRouteCard } from "@/components/pickup";
-import { mockPickups } from "@/data";
+import volunteerImage from "@/assets/stitch-volunteers.jpg";
+import { LocalDataNote, SectionTitle, WorkspaceHero } from "@/components/workspace";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function PickupDispatchPage() {
   return (
     <>
-      <PageHeader
-        title="Pickup Dispatch"
-        description="Placeholder module for winter cold-chain logistics, courier routing, and thermal handoff verification."
+      <WorkspaceHero
+        image={volunteerImage}
+        alt="A volunteer preparing food for a safe handoff"
+        title="Pickup dispatch"
+        description="Follow assignment, collection, and delivery once a rescue route is shared."
       />
 
-      <ModulePlaceholderCard
-        title="Pickup logistics starter route"
-        summary="Build active courier dispatch boards, thermal compliance logs, and delivery confirmation checkpoints."
-        ownerScope="Pickup Module"
-        icon={Truck}
-        plannedTasks={[
-          "Assign thermal vans to accepted rescue offers",
-          "Track live pickup checkpoints and ETAs",
-          "Record hot-hold / chilled loading temperatures",
-          "Handle delivery confirmation or delay alerts",
-        ]}
-      />
+      <LocalDataNote>
+        Route records, OTP verification, and delivery proof are not connected to an AWS service yet.
+      </LocalDataNote>
 
-      <section aria-label="Sample active pickups" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {mockPickups.map((pickup) => (
-          <PickupRouteCard key={pickup.id} pickup={pickup} />
-        ))}
+      <section className="space-y-4">
+        <SectionTitle
+          title="Current routes"
+          description="Verified route data will appear here after the AWS records API is connected."
+        />
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-tint text-forest">
+              <Truck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-medium">No pickup routes yet</p>
+              <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                Records stay in the creating account's browser session and are not shared across roles.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </section>
     </>
   );
