@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, CheckCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -10,11 +10,19 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
 import { useNgoApi } from "@/hooks/useNgoApi";
-import { formatBackendApiError, type NgoApiClient } from "@/services/ngo-api";
+import { formatDonorApiError } from "@/services/donor-api";
+import {
+  createNotificationApiClient,
+  type NotificationApiClient,
+} from "@/services/notifications-api";
+import type { NgoApiClient } from "@/services/ngo-api";
 import type { BackendNotification } from "@/types/ngo-api";
 
-function getNotificationRoute(notification: BackendNotification): string {
+export function resolveNgoNotificationRoute(
+  notification: BackendNotification
+): string {
   switch (notification.relatedEntityType) {
     case "food_offer":
       return `/ngo/offers/${notification.relatedEntityId}`;
@@ -27,15 +35,43 @@ function getNotificationRoute(notification: BackendNotification): string {
   }
 }
 
-export interface NgoNotificationPopoverProps {
-  readonly ngoApi?: NgoApiClient;
+export function resolveVolunteerNotificationRoute(
+  notification: BackendNotification
+): string {
+  switch (notification.relatedEntityType) {
+    case "food_rescue":
+      return "/volunteer";
+    default:
+      return "/volunteer";
+  }
 }
 
-export function NgoNotificationPopover(
-  props: NgoNotificationPopoverProps = {}
+export interface NotificationCenterPopoverProps {
+  readonly notificationApi?: NotificationApiClient;
+  readonly ariaLabelPrefix?: string;
+  readonly emptyText?: string;
+  readonly resolveRoute?: (notification: BackendNotification) => string;
+}
+
+export function NotificationCenterPopover(
+  props: NotificationCenterPopoverProps = {}
 ) {
-  const defaultNgoApi = useNgoApi();
-  const ngoApi = props.ngoApi ?? defaultNgoApi;
+  const { getAccessToken, refreshSession } = useAuth();
+  const defaultClient = useMemo(
+    () =>
+      createNotificationApiClient({
+        getAccessToken,
+        onUnauthorized: () => {
+          void refreshSession();
+        },
+      }),
+    [getAccessToken, refreshSession]
+  );
+
+  const client = props.notificationApi ?? defaultClient;
+  const ariaLabelPrefix = props.ariaLabelPrefix ?? "Notifications";
+  const emptyText = props.emptyText ?? "No notifications yet.";
+  const resolveRoute = props.resolveRoute ?? (() => "/overview");
 
   const [open, setOpen] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -48,12 +84,12 @@ export function NgoNotificationPopover(
 
   const refreshUnreadCount = useCallback(async () => {
     try {
-      const res = await ngoApi.getUnreadNotificationCount();
+      const res = await client.getUnreadNotificationCount();
       setUnreadCount(res.unreadCount);
     } catch {
-      // Unread badge fetch errors are surfaced if user opens the panel
+      // Unread badge fetch errors are surfaced when opening the panel
     }
-  }, [ngoApi]);
+  }, [client]);
 
   const loadNotifications = useCallback(
     async (filterUnread: boolean) => {
@@ -61,41 +97,41 @@ export function NgoNotificationPopover(
       setErrorMessage(null);
       try {
         const [listRes, countRes] = await Promise.all([
-          ngoApi.listNotifications({
+          client.listNotifications({
             page: 1,
             limit: 10,
             unreadOnly: filterUnread,
           }),
-          ngoApi.getUnreadNotificationCount(),
+          client.getUnreadNotificationCount(),
         ]);
         setNotifications(listRes.notifications);
         setUnreadCount(countRes.unreadCount);
       } catch (error: unknown) {
-        setErrorMessage(formatBackendApiError(error));
+        setErrorMessage(formatDonorApiError(error));
       } finally {
         setLoading(false);
       }
     },
-    [ngoApi]
+    [client]
   );
 
   useEffect(() => {
     let cancelled = false;
     async function loadInitialCount() {
       try {
-        const res = await ngoApi.getUnreadNotificationCount();
+        const res = await client.getUnreadNotificationCount();
         if (!cancelled) {
           setUnreadCount(res.unreadCount);
         }
       } catch {
-        // Unread badge fetch errors are surfaced if user opens the panel
+        // Unread badge fetch errors are surfaced when opening the panel
       }
     }
     void loadInitialCount();
     return () => {
       cancelled = true;
     };
-  }, [ngoApi]);
+  }, [client]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -108,13 +144,13 @@ export function NgoNotificationPopover(
     if (markingId) return;
     setMarkingId(notificationId);
     try {
-      const updated = await ngoApi.markNotificationRead(notificationId);
+      const updated = await client.markNotificationRead(notificationId);
       setNotifications((prev) =>
         prev.map((n) => (n.id === notificationId ? updated : n))
       );
       await refreshUnreadCount();
     } catch (error: unknown) {
-      toast.error(formatBackendApiError(error));
+      toast.error(formatDonorApiError(error));
     } finally {
       setMarkingId(null);
     }
@@ -124,7 +160,7 @@ export function NgoNotificationPopover(
     if (markingAll) return;
     setMarkingAll(true);
     try {
-      await ngoApi.markAllNotificationsRead();
+      await client.markAllNotificationsRead();
       const nowIso = new Date().toISOString();
       setNotifications((prev) =>
         prev.map((n) => (n.readAt ? n : { ...n, readAt: nowIso }))
@@ -132,7 +168,7 @@ export function NgoNotificationPopover(
       await refreshUnreadCount();
       toast.success("All notifications marked read");
     } catch (error: unknown) {
-      toast.error(formatBackendApiError(error));
+      toast.error(formatDonorApiError(error));
     } finally {
       setMarkingAll(false);
     }
@@ -145,7 +181,7 @@ export function NgoNotificationPopover(
           <Button
             variant="outline"
             size="sm"
-            aria-label={`NGO notifications (${unreadCount} unread)`}
+            aria-label={`${ariaLabelPrefix} (${unreadCount} unread)`}
           />
         }
       >
@@ -219,9 +255,7 @@ export function NgoNotificationPopover(
           </div>
         ) : notifications.length === 0 ? (
           <p className="py-4 text-center text-xs text-muted-foreground">
-            {unreadOnly
-              ? "No unread notifications."
-              : "No NGO notifications yet."}
+            {unreadOnly ? "No unread notifications." : emptyText}
           </p>
         ) : (
           <div className="max-h-72 space-y-2 overflow-y-auto text-xs">
@@ -232,7 +266,7 @@ export function NgoNotificationPopover(
               >
                 <div className="flex items-start justify-between gap-2">
                   <Link
-                    to={getNotificationRoute(notif)}
+                    to={resolveRoute(notif)}
                     onClick={() => setOpen(false)}
                     className="font-medium text-foreground hover:text-forest hover:underline"
                   >
@@ -265,5 +299,42 @@ export function NgoNotificationPopover(
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+export interface NgoNotificationPopoverProps {
+  readonly ngoApi?: NgoApiClient;
+}
+
+export function NgoNotificationPopover(
+  props: NgoNotificationPopoverProps = {}
+) {
+  const defaultNgoApi = useNgoApi();
+  const ngoApi = props.ngoApi ?? defaultNgoApi;
+
+  return (
+    <NotificationCenterPopover
+      notificationApi={ngoApi}
+      ariaLabelPrefix="NGO notifications"
+      emptyText="No NGO notifications yet."
+      resolveRoute={resolveNgoNotificationRoute}
+    />
+  );
+}
+
+export interface VolunteerNotificationPopoverProps {
+  readonly volunteerApi?: NotificationApiClient;
+}
+
+export function VolunteerNotificationPopover(
+  props: VolunteerNotificationPopoverProps = {}
+) {
+  return (
+    <NotificationCenterPopover
+      notificationApi={props.volunteerApi}
+      ariaLabelPrefix="Volunteer notifications"
+      emptyText="No volunteer notifications yet."
+      resolveRoute={resolveVolunteerNotificationRoute}
+    />
   );
 }

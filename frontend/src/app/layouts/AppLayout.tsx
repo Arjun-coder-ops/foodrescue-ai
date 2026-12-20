@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { LinkButton } from "@/components/common";
-import { NgoNotificationPopover } from "@/components/common/NotificationCenterPopover";
+import {
+  NgoNotificationPopover,
+  VolunteerNotificationPopover,
+} from "@/components/common/NotificationCenterPopover";
 import { useTheme } from "@/components/theme-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -390,6 +393,8 @@ export function AppLayout() {
 
               {currentRole === "ngo" ? (
                 <NgoNotificationPopover />
+              ) : currentRole === "volunteer" ? (
+                <VolunteerNotificationPopover />
               ) : (
                 <Popover>
                   <PopoverTrigger
@@ -457,7 +462,9 @@ export function AppLayout() {
                 </Popover>
               )}
 
-              {currentRole !== "ngo" && currentRole !== "donor" ? (
+              {currentRole !== "ngo" &&
+              currentRole !== "donor" &&
+              currentRole !== "volunteer" ? (
                 <Button
                   variant="ghost"
                   size="icon-sm"

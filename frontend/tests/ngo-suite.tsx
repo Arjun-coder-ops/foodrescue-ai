@@ -974,7 +974,7 @@ export async function testSharedPickupsRouteGuardBehavior(): Promise<void> {
   const rejectedNgoHtml = renderSharedPickupsRoute(makeNgoUser("rejected"));
   assert.ok(rejectedNgoHtml.includes("Verified NGO Status Required"));
 
-  // Authenticated volunteer passes /pickups without NGO verification block and receives existing fallback view
+  // Authenticated volunteer passes /pickups without NGO verification block and receives the real volunteer view
   const volunteerUser: AuthenticatedUserProfile = {
     ...makeNgoUser("not_applicable"),
     id: "6765a1000000000000000099",
@@ -984,6 +984,13 @@ export async function testSharedPickupsRouteGuardBehavior(): Promise<void> {
   };
   const volunteerHtml = renderSharedPickupsRoute(volunteerUser);
   assert.equal(volunteerHtml.includes("Verified NGO Status Required"), false);
-  assert.ok(volunteerHtml.includes("Escalation &amp; Pickup Dispatch"));
-  assert.ok(volunteerHtml.includes("Open Volunteer OTP Portal"));
+  assert.ok(volunteerHtml.includes("Volunteer Rescue Hub"));
+  assert.equal(
+    volunteerHtml.includes("Escalation &amp; Pickup Dispatch"),
+    false
+  );
+  assert.equal(
+    volunteerHtml.includes("Open Volunteer OTP Portal"),
+    false
+  );
 }

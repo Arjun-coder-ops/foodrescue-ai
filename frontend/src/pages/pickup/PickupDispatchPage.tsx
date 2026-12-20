@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/select";
 import { AuthContext } from "@/context/AuthContext";
 import { useFoodRescueStore } from "@/context/DemoStoreContext";
+import { VolunteerPortalPage } from "@/pages/volunteer/VolunteerPortalPage";
+import type { VolunteerApiClient } from "@/services/volunteer-api";
 
 function LegacyNonNgoPickupDispatchView() {
   const {
@@ -172,10 +174,17 @@ function LegacyNonNgoPickupDispatchView() {
   );
 }
 
-export function PickupDispatchPage() {
+export interface PickupDispatchPageProps {
+  readonly volunteerApi?: VolunteerApiClient;
+}
+
+export function PickupDispatchPage(props: PickupDispatchPageProps = {}) {
   const auth = useContext(AuthContext);
   if (auth?.user?.role === "ngo") {
     return <NgoRescueDispatchView />;
+  }
+  if (auth?.user?.role === "volunteer") {
+    return <VolunteerPortalPage volunteerApi={props.volunteerApi} />;
   }
   return <LegacyNonNgoPickupDispatchView />;
 }
