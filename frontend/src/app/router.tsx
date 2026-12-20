@@ -1,6 +1,12 @@
 import { Suspense, lazy, type ReactNode } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AppLayout } from "@/app/layouts/AppLayout";
+import {
+  RedirectIfAuthenticated,
+  RequireAuth,
+  RequireRole,
+  RequireVerifiedNgo,
+} from "@/components/auth/RouteGuards";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LandingPage } from "@/pages/LandingPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -88,27 +94,100 @@ function withSuspense(node: ReactNode) {
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
-  { path: "/auth/sign-in", element: withSuspense(<SignInPage />) },
-  { path: "/get-started", element: withSuspense(<GetStartedPage />) },
   {
-    element: <AppLayout />,
+    path: "/auth/sign-in",
+    element: (
+      <RedirectIfAuthenticated>
+        {withSuspense(<SignInPage />)}
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
+    path: "/get-started",
+    element: (
+      <RedirectIfAuthenticated>
+        {withSuspense(<GetStartedPage />)}
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
+    element: <RequireAuth />,
     children: [
-      { path: "/overview", element: withSuspense(<OverviewPage />) },
-      { path: "/donor", element: withSuspense(<DonorDashboardPage />) },
-      { path: "/donor/new", element: withSuspense(<NewListingPage />) },
       {
-        path: "/donor/listings/:id",
-        element: withSuspense(<ListingDetailPage />),
+        element: <AppLayout />,
+        children: [
+          { path: "/overview", element: withSuspense(<OverviewPage />) },
+          { path: "/impact", element: withSuspense(<ImpactAnalyticsPage />) },
+          {
+            element: <RequireRole allowedRoles={["donor"]} />,
+            children: [
+              { path: "/donor", element: withSuspense(<DonorDashboardPage />) },
+              { path: "/donor/new", element: withSuspense(<NewListingPage />) },
+              {
+                path: "/donor/listings/:id",
+                element: withSuspense(<ListingDetailPage />),
+              },
+            ],
+          },
+          {
+            element: <RequireRole allowedRoles={["ngo"]} />,
+            children: [
+              { path: "/ngo", element: withSuspense(<NgoMarketplacePage />) },
+              {
+                element: <RequireVerifiedNgo />,
+                children: [
+                  {
+                    path: "/ngo/offers/:id",
+                    element: withSuspense(<OfferDetailPage />),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            element: (
+              <RequireRole
+                allowedRoles={["donor", "ngo", "volunteer", "admin"]}
+              />
+            ),
+            children: [
+              {
+                element: <RequireVerifiedNgo />,
+                children: [
+                  {
+                    path: "/pickups",
+                    element: withSuspense(<PickupDispatchPage />),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            element: <RequireRole allowedRoles={["volunteer"]} />,
+            children: [
+              {
+                path: "/volunteer",
+                element: withSuspense(<VolunteerPortalPage />),
+              },
+            ],
+          },
+          {
+            element: <RequireRole allowedRoles={["admin"]} />,
+            children: [
+              { path: "/admin", element: withSuspense(<AdminDashboardPage />) },
+              {
+                path: "/admin/ngos",
+                element: withSuspense(<AdminNgosPage />),
+              },
+              {
+                path: "/admin/listings",
+                element: withSuspense(<AdminListingsPage />),
+              },
+            ],
+          },
+          { path: "*", element: <NotFoundPage /> },
+        ],
       },
-      { path: "/ngo", element: withSuspense(<NgoMarketplacePage />) },
-      { path: "/ngo/offers/:id", element: withSuspense(<OfferDetailPage />) },
-      { path: "/pickups", element: withSuspense(<PickupDispatchPage />) },
-      { path: "/volunteer", element: withSuspense(<VolunteerPortalPage />) },
-      { path: "/impact", element: withSuspense(<ImpactAnalyticsPage />) },
-      { path: "/admin", element: withSuspense(<AdminDashboardPage />) },
-      { path: "/admin/ngos", element: withSuspense(<AdminNgosPage />) },
-      { path: "/admin/listings", element: withSuspense(<AdminListingsPage />) },
-      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);

@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Building2,
-  HandHeart,
+  CheckCircle2,
   Leaf,
-  PackagePlus,
-  Shield,
+  Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { LinkButton } from "@/components/common";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,100 +23,142 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
-import { useFoodRescueStore } from "@/context/DemoStoreContext";
-import { cn } from "@/lib/utils";
-import type { UserRole } from "@/types";
-
-const ROLE_OPTIONS: {
-  role: UserRole;
-  title: string;
-  description: string;
-  destination: string;
-  defaultOrg: string;
-  icon: typeof PackagePlus;
-}[] = [
-  {
-    role: "donor",
-    title: "Food Donor",
-    description: "Restaurants, hotels, wedding caterers, and hostel messes.",
-    destination: "/donor/new",
-    defaultOrg: "Royal Orchid Banquet Caterers",
-    icon: PackagePlus,
-  },
-  {
-    role: "ngo",
-    title: "Verified NGO / Kitchen",
-    description: "Review AI-matched offers, capacity fit, and accept rescues.",
-    destination: "/ngo",
-    defaultOrg: "Akshay Patra Community Kitchen",
-    icon: Building2,
-  },
-  {
-    role: "courier",
-    title: "Volunteer Courier",
-    description: "Claim nearby rescue routes and verify dual-OTP handoffs.",
-    destination: "/volunteer",
-    defaultOrg: "Vadodara Rapid Rescue Volunteers",
-    icon: HandHeart,
-  },
-  {
-    role: "admin",
-    title: "Operations Admin",
-    description: "Verify NGOs, monitor escalations, and audit rescue logs.",
-    destination: "/admin",
-    defaultOrg: "FoodRescue Operations",
-    icon: Shield,
-  },
-];
-
-const VADODARA_DISTRICTS = [
-  "Alkapuri",
-  "Fatehgunj",
-  "Sayajigunj",
-  "Raopura",
-  "Manjalpur",
-];
+import { useAuth } from "@/context/AuthContext";
+import { getDefaultRouteForRole } from "@/types/auth";
 
 export function GetStartedPage() {
   const navigate = useNavigate();
-  const { signInAsRole } = useFoodRescueStore();
-  const [selectedRole, setSelectedRole] = useState<UserRole>("donor");
-  const [name, setName] = useState("Vikram Desai");
-  const [organizationName, setOrganizationName] = useState(
-    "Royal Orchid Banquet Caterers"
-  );
-  const [district, setDistrict] = useState("Alkapuri");
-  const [error, setError] = useState<string | null>(null);
+  const {
+    isCognitoConfigured,
+    missingCognitoVars,
+    cognitoConfigError,
+    authError,
+    registerDonor,
+    confirmRegistration,
+    resendVerificationCode,
+    signIn,
+    clearAuthError,
+  } = useAuth();
 
-  const selectedOption =
-    ROLE_OPTIONS.find((opt) => opt.role === selectedRole) ?? ROLE_OPTIONS[0];
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [awaitingCode, setAwaitingCode] = useState(false);
+  const [destination, setDestination] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSelectRole = (opt: (typeof ROLE_OPTIONS)[number]) => {
-    setSelectedRole(opt.role);
-    setOrganizationName(opt.defaultOrg);
-    setError(null);
-  };
-
-  const handleSubmit = (event: FormEvent) => {
+  const handleRegister = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim() || !organizationName.trim()) {
-      setError("Enter both your name and organization/fleet label.");
+    setLocalError(null);
+    clearAuthError();
+
+    if (!isCognitoConfigured) {
+      setLocalError(
+        cognitoConfigError ??
+          "Amazon Cognito environment variables are not configured."
+      );
       return;
     }
-    signInAsRole(selectedRole, { name, organizationName, district });
-    toast.success(`Registered demo profile as ${selectedOption.title}`);
-    navigate(selectedOption.destination);
+
+    if (fullName.trim().length < 2) {
+      setLocalError("Enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!email.trim() || !email.includes("@")) {
+      setLocalError("Enter a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setLocalError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setLocalError("Passwords do not match.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await registerDonor({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (result.userConfirmed) {
+        const profile = await signIn({ email: email.trim(), password });
+        toast.success("Account created and signed in.");
+        navigate(getDefaultRouteForRole(profile.role), { replace: true });
+      } else {
+        setDestination(result.destination);
+        setAwaitingCode(true);
+        toast.success(
+          `Account created. Check ${result.destination ?? "your email"} for the verification code.`
+        );
+      }
+    } catch (error: unknown) {
+      setLocalError(
+        error instanceof Error ? error.message : "Registration failed."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const handleConfirm = async (event: FormEvent) => {
+    event.preventDefault();
+    setLocalError(null);
+    clearAuthError();
+
+    if (!code.trim()) {
+      setLocalError("Enter the verification code sent to your email.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await confirmRegistration({
+        email: email.trim(),
+        code: code.trim(),
+      });
+      toast.success("Email verified.");
+      if (password) {
+        const profile = await signIn({ email: email.trim(), password });
+        navigate(getDefaultRouteForRole(profile.role), { replace: true });
+      } else {
+        navigate("/auth/sign-in", { replace: true });
+      }
+    } catch (error: unknown) {
+      setLocalError(
+        error instanceof Error ? error.message : "Verification failed."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setLocalError(null);
+    try {
+      const sentTo = await resendVerificationCode(email.trim());
+      toast.success(
+        `Verification code resent${sentTo ? ` to ${sentTo}` : ""}.`
+      );
+    } catch (error: unknown) {
+      setLocalError(
+        error instanceof Error ? error.message : "Unable to resend code."
+      );
+    }
+  };
+
+  const activeError = localError ?? authError;
 
   return (
     <div className="min-h-svh bg-ivory px-4 py-12 text-charcoal sm:px-6">
-      <div className="mx-auto max-w-4xl space-y-8">
+      <div className="mx-auto max-w-lg space-y-6">
         <div className="flex items-center justify-between">
           <Link to="/" className="inline-flex items-center gap-2 text-charcoal">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest text-ivory">
@@ -131,137 +174,181 @@ export function GetStartedPage() {
           </LinkButton>
         </div>
 
-        <div className="space-y-2">
-          <Badge variant="secondary">Demo role registration prototype</Badge>
-          <h1 className="font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Choose your FoodRescue AI role
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Select a role and enter demo profile details to test the end-to-end
-            food rescue workflow.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ROLE_OPTIONS.map((opt) => {
-            const Icon = opt.icon;
-            const active = selectedRole === opt.role;
-            return (
-              <Card
-                key={opt.role}
-                className={cn(
-                  "flex flex-col justify-between",
-                  active && "border-forest bg-sage-tint/35 [box-shadow:var(--shadow-m)]"
-                )}
-              >
-                <CardHeader className="gap-3 pb-3">
-                  <span
-                    className={cn(
-                      "flex h-10 w-10 items-center justify-center rounded-lg",
-                      active ? "bg-forest text-ivory" : "bg-sage-tint text-forest"
-                    )}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="space-y-1">
-                    <CardTitle className="text-base">{opt.title}</CardTitle>
-                    <CardDescription className="text-xs leading-relaxed">
-                      {opt.description}
-                    </CardDescription>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={active ? "default" : "outline"}
-                    onClick={() => handleSelectRole(opt)}
-                    className="w-full"
-                  >
-                    {active ? "Selected" : "Select role"}
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
         <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              Complete {selectedOption.title} onboarding (Demo)
+          <CardHeader className="space-y-2">
+            <Badge variant="secondary" className="w-fit">
+              Cognito Registration — Default Role: Donor
+            </Badge>
+            <CardTitle className="font-display text-2xl font-medium">
+              {awaitingCode
+                ? "Verify your email address"
+                : "Create your FoodRescue AI account"}
             </CardTitle>
             <CardDescription>
-              Saved locally for this browser session only. No credentials or
-              server records are created.
+              {awaitingCode
+                ? `Enter the confirmation code delivered to ${destination ?? email}.`
+                : "New self-registered accounts start with the Donor role. NGO, Volunteer, and Admin roles are provisioned through platform governance."}
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-name">Contact name</Label>
-                <Input
-                  id="reg-name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setError(null);
-                  }}
-                />
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-org">Organization or fleet</Label>
-                <Input
-                  id="reg-org"
-                  value={organizationName}
-                  onChange={(e) => {
-                    setOrganizationName(e.target.value);
-                    setError(null);
-                  }}
-                />
-              </div>
+          <CardContent className="space-y-4">
+            {!isCognitoConfigured ? (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                <AlertTitle>Cognito configuration missing</AlertTitle>
+                <AlertDescription>
+                  Configure {missingCognitoVars.join(", ")} in{" "}
+                  <code>frontend/.env</code> to enable account registration.
+                </AlertDescription>
+              </Alert>
+            ) : null}
 
-              <div className="space-y-1.5">
-                <Label>Primary district</Label>
-                <Select
-                  value={district}
-                  onValueChange={(val) => {
-                    if (val) setDistrict(val);
-                  }}
+            {awaitingCode ? (
+              <form onSubmit={handleConfirm} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-code">Confirmation code</Label>
+                  <Input
+                    id="reg-code"
+                    type="text"
+                    inputMode="numeric"
+                    value={code}
+                    onChange={(e) => {
+                      setCode(e.target.value);
+                      setLocalError(null);
+                    }}
+                    placeholder="123456"
+                    autoComplete="one-time-code"
+                  />
+                </div>
+
+                {activeError ? (
+                  <p className="text-xs font-medium text-destructive" role="alert">
+                    {activeError}
+                  </p>
+                ) : null}
+
+                <div className="flex flex-col gap-2">
+                  <Button type="submit" disabled={submitting} className="w-full">
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    <span>Verify &amp; continue</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={submitting}
+                    onClick={handleResend}
+                    className="w-full"
+                  >
+                    Resend code
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-full-name">Full name</Label>
+                  <Input
+                    id="reg-full-name"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      setLocalError(null);
+                    }}
+                    placeholder="Vikram Desai"
+                    disabled={submitting}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-email">Work email</Label>
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setLocalError(null);
+                    }}
+                    placeholder="donor@organization.org"
+                    disabled={submitting}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-password">Password</Label>
+                  <Input
+                    id="reg-password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setLocalError(null);
+                    }}
+                    placeholder="Minimum 8 characters"
+                    disabled={submitting}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-confirm-password">Confirm password</Label>
+                  <Input
+                    id="reg-confirm-password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      setLocalError(null);
+                    }}
+                    placeholder="Re-enter password"
+                    disabled={submitting}
+                  />
+                </div>
+
+                {activeError ? (
+                  <p className="text-xs font-medium text-destructive" role="alert">
+                    {activeError}
+                  </p>
+                ) : null}
+
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={submitting || !isCognitoConfigured}
                 >
-                  <SelectTrigger aria-label="Select district">
-                    <span>{district}</span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {VADODARA_DISTRICTS.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {d}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {error ? (
-                <p
-                  className="text-xs font-medium text-destructive sm:col-span-3"
-                  role="alert"
-                >
-                  {error}
-                </p>
-              ) : null}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 sm:col-span-3">
-                <LinkButton to="/auth/sign-in" variant="ghost" size="sm">
-                  Already registered? Sign in
-                </LinkButton>
-                <Button type="submit">
-                  <span>Continue as {selectedOption.title}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>Register as Food Donor</span>
                 </Button>
-              </div>
-            </form>
+
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck
+                      className="h-3.5 w-3.5 text-emerald"
+                      aria-hidden="true"
+                    />
+                    <span>Role enforced server-side</span>
+                  </span>
+                  <Link
+                    to="/auth/sign-in"
+                    className="font-medium text-forest hover:underline"
+                  >
+                    Already registered? Sign in
+                  </Link>
+                </div>
+              </form>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { ArrowLeftRight, Truck } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -8,6 +8,7 @@ import {
   SafeWindowCountdown,
   StatusBadge,
 } from "@/components/common";
+import { NgoRescueDispatchView } from "@/components/ngo";
 import { PickupRouteCard } from "@/components/pickup";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,9 +23,10 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { AuthContext } from "@/context/AuthContext";
 import { useFoodRescueStore } from "@/context/DemoStoreContext";
 
-export function PickupDispatchPage() {
+function LegacyNonNgoPickupDispatchView() {
   const {
     listings,
     offers,
@@ -67,7 +69,6 @@ export function PickupDispatchPage() {
         }
       />
 
-      {/* Interactive Escalation Flagship Console */}
       <section aria-label="Automatic escalation simulator" className="space-y-4">
         <Card>
           <CardHeader className="gap-3 pb-4">
@@ -82,8 +83,6 @@ export function PickupDispatchPage() {
                 </CardTitle>
                 <CardDescription>
                   Step through unanswered NGO timeouts without waiting 8 minutes.
-                  All state updates persist across Donor, NGO, and Volunteer
-                  views.
                 </CardDescription>
               </div>
               <Badge variant="secondary">Deterministic simulation</Badge>
@@ -153,7 +152,6 @@ export function PickupDispatchPage() {
         ) : null}
       </section>
 
-      {/* Active & Completed Courier Pickups */}
       <section aria-label="Pickup dispatch routes" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
@@ -172,4 +170,12 @@ export function PickupDispatchPage() {
       </section>
     </>
   );
+}
+
+export function PickupDispatchPage() {
+  const auth = useContext(AuthContext);
+  if (auth?.user?.role === "ngo") {
+    return <NgoRescueDispatchView />;
+  }
+  return <LegacyNonNgoPickupDispatchView />;
 }

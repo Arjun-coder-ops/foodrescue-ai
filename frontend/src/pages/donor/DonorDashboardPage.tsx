@@ -1,111 +1,170 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
+  Archive,
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   PackagePlus,
   Plus,
+  RefreshCw,
   Search,
   Sparkles,
   Truck,
-  Utensils,
 } from "lucide-react";
 import {
   LinkButton,
   MetricTile,
   PageHeader,
   SafeWindowCountdown,
-  StatusBadge,
 } from "@/components/common";
 import { DonorListingCard } from "@/components/donor";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useFoodRescueStore } from "@/context/DemoStoreContext";
-import { formatMeals, formatWeightKg } from "@/lib/formatters";
-import { getRemainingSafeMinutes } from "@/lib/matching-engine";
+import { useDonorApi } from "@/hooks/useDonorApi";
+import {
+  formatDonorApiError,
+  type DonorApiClient,
+} from "@/services/donor-api";
+import type {
+  BackendFoodListing,
+  BackendListingStatus,
+  BackendPaginationMeta,
+} from "@/types/donor";
 
-type DonorFilterTab =
-  | "all"
-  | "active"
-  | "pending"
-  | "accepted"
-  | "pickup"
-  | "completed"
-  | "expired";
+type DonorFilterTab = "all" | BackendListingStatus;
 
-export function DonorDashboardPage() {
-  const { listings, offers, pickups } = useFoodRescueStore();
+const PAGE_LIMIT = 12;
+
+export interface DonorDashboardPageProps {
+  readonly donorApi?: DonorApiClient;
+}
+
+export function DonorDashboardPage(props: DonorDashboardPageProps = {}) {
+  const defaultDonorApi = useDonorApi();
+  const donorApi = props.donorApi ?? defaultDonorApi;
+
   const [filterTab, setFilterTab] = useState<DonorFilterTab>("all");
+  const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
-  const [nowMs] = useState(() => Date.now());
+  const [listings, setListings] = useState<BackendFoodListing[]>([]);
+  const [pagination, setPagination] = useState<BackendPaginationMeta>({
+    page: 1,
+    limit: PAGE_LIMIT,
+    total: 0,
+    totalPages: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const triggerReload = useCallback(() => {
+    setLoading(true);
+    setErrorMessage(null);
+    setRefreshNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchListings() {
+      try {
+        const result = await donorApi.listMyListings({
+          page,
+          limit: PAGE_LIMIT,
+          status: filterTab === "all" ? undefined : filterTab,
+        });
+        if (cancelled) return;
+        setListings(result.listings);
+        setPagination(result.pagination);
+        setNowMs(Date.now());
+        setErrorMessage(null);
+      } catch (error: unknown) {
+        if (cancelled) return;
+        setErrorMessage(formatDonorApiError(error));
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+    void fetchListings();
+    return () => {
+      cancelled = true;
+    };
+  }, [donorApi, filterTab, page, refreshNonce]);
 
   const stats = useMemo(() => {
-    const active = listings.filter(
-      (l) => l.status !== "rescued" && l.status !== "expired"
-    );
-    const accepted = offers.filter((o) => o.status === "accepted");
-    const completedPickups = pickups.filter((p) => p.status === "delivered");
-    const expiringSoon = active.filter(
-      (l) => getRemainingSafeMinutes(l.expiresAt, nowMs) <= 90
-    );
-    const rescuedKg = listings
-      .filter((l) => l.status === "rescued")
-      .reduce((sum, l) => sum + l.quantityKg, 0);
+    const availableCount = listings.filter((l) => l.status === "available").length;
+    const reservedCount = listings.filter((l) => l.status === "reserved").length;
+    const collectedCount = listings.filter((l) => l.status === "collected").length;
+    const closedCount = listings.filter(
+      (l) => l.status === "cancelled" || l.status === "expired"
+    ).length;
+    const expiringSoonCount = listings.filter((l) => {
+      if (l.status !== "available" && l.status !== "reserved") return false;
+      const diffMins = (new Date(l.safeUntil).getTime() - nowMs) / 60_000;
+      return diffMins > 0 && diffMins <= 90;
+    }).length;
 
     return {
-      total: listings.length,
-      activeCount: active.length,
-      acceptedCount: accepted.length,
-      completedPickups: completedPickups.length,
-      expiringSoonCount: expiringSoon.length,
-      rescuedKg,
+      totalMatched: pagination.total,
+      availableCount,
+      reservedCount,
+      collectedCount,
+      closedCount,
+      expiringSoonCount,
     };
-  }, [listings, offers, pickups, nowMs]);
+  }, [listings, pagination.total, nowMs]);
 
-  const filteredListings = useMemo(() => {
+  const visibleListings = useMemo(() => {
     const q = query.trim().toLowerCase();
+    if (!q) return listings;
     return listings.filter((item) => {
-      if (q) {
-        const hay = `${item.title} ${item.donorName} ${item.district}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      if (filterTab === "all") return true;
-      if (filterTab === "active")
-        return item.status === "available" || item.status === "matched";
-      if (filterTab === "pending")
-        return offers.some(
-          (o) => o.listingId === item.id && o.status === "pending"
-        );
-      if (filterTab === "accepted")
-        return offers.some(
-          (o) => o.listingId === item.id && o.status === "accepted"
-        );
-      if (filterTab === "pickup") return item.status === "pickup_scheduled";
-      if (filterTab === "completed") return item.status === "rescued";
-      if (filterTab === "expired") return item.status === "expired";
-      return true;
+      const hay =
+        `${item.foodName} ${item.description ?? ""} ${item.pickupAddress} ${item.category} ${item.foodType}`.toLowerCase();
+      return hay.includes(q);
     });
-  }, [listings, offers, filterTab, query]);
+  }, [listings, query]);
+
+  const handleTabChange = (nextTab: string) => {
+    setLoading(true);
+    setErrorMessage(null);
+    setFilterTab(nextTab as DonorFilterTab);
+    setPage(1);
+  };
 
   return (
     <>
       <PageHeader
         title="Donor Surplus Dashboard"
-        description="Manage surplus batches, monitor NGO acceptance SLAs, and track verified pickups before expiry."
+        description="Manage surplus food batches, update active details before pickup, and monitor safe-use deadlines."
         action={
-          <LinkButton to="/donor/new">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Start a Food Rescue</span>
-          </LinkButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={triggerReload}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </Button>
+            <LinkButton to="/donor/new">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Start a Food Rescue</span>
+            </LinkButton>
+          </div>
         }
       />
 
@@ -114,40 +173,40 @@ export function DonorDashboardPage() {
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
       >
         <MetricTile
-          label="Total listings"
-          value={String(stats.total)}
-          context="Demo session batches"
+          label={filterTab === "all" ? "All donor listings" : "Matching filter"}
+          value={loading ? "—" : String(stats.totalMatched)}
+          context="Total across all pages"
           icon={PackagePlus}
         />
         <MetricTile
-          label="Active rescues"
-          value={String(stats.activeCount)}
-          context="Open or matched"
+          label="Available (this page)"
+          value={loading ? "—" : String(stats.availableCount)}
+          context={`Page ${pagination.page} open batches`}
           icon={Sparkles}
         />
         <MetricTile
-          label="Accepted donations"
-          value={String(stats.acceptedCount)}
-          context="Confirmed by NGOs"
-          icon={CheckCircle2}
-        />
-        <MetricTile
-          label="Completed pickups"
-          value={String(stats.completedPickups)}
-          context="Dual-OTP verified"
+          label="Reserved (this page)"
+          value={loading ? "—" : String(stats.reservedCount)}
+          context={`Page ${pagination.page} reserved`}
           icon={Truck}
         />
         <MetricTile
-          label="Expiring soon"
-          value={String(stats.expiringSoonCount)}
-          context="Under 90 min left"
+          label="Collected (this page)"
+          value={loading ? "—" : String(stats.collectedCount)}
+          context={`Page ${pagination.page} delivered`}
+          icon={CheckCircle2}
+        />
+        <MetricTile
+          label="Expiring soon (this page)"
+          value={loading ? "—" : String(stats.expiringSoonCount)}
+          context={`Page ${pagination.page} under 90m`}
           icon={Clock}
         />
         <MetricTile
-          label="Rescued quantity"
-          value={formatWeightKg(stats.rescuedKg)}
-          context="Simulated verified kg"
-          icon={Utensils}
+          label="Closed (this page)"
+          value={loading ? "—" : String(stats.closedCount)}
+          context={`Page ${pagination.page} closed`}
+          icon={Archive}
         />
       </section>
 
@@ -155,16 +214,15 @@ export function DonorDashboardPage() {
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <Tabs
             value={filterTab}
-            onValueChange={(v) => setFilterTab(v as DonorFilterTab)}
+            onValueChange={handleTabChange}
             className="w-full overflow-x-auto md:w-auto"
           >
             <TabsList aria-label="Filter donor listings">
               <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="active">Active</TabsTrigger>
-              <TabsTrigger value="pending">Pending NGO</TabsTrigger>
-              <TabsTrigger value="accepted">Accepted</TabsTrigger>
-              <TabsTrigger value="pickup">Pickup</TabsTrigger>
-              <TabsTrigger value="completed">Completed</TabsTrigger>
+              <TabsTrigger value="available">Available</TabsTrigger>
+              <TabsTrigger value="reserved">Reserved</TabsTrigger>
+              <TabsTrigger value="collected">Collected</TabsTrigger>
+              <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
               <TabsTrigger value="expired">Expired</TabsTrigger>
             </TabsList>
           </Tabs>
@@ -177,94 +235,160 @@ export function DonorDashboardPage() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search food, caterer, district..."
+              placeholder="Search food name or address..."
               aria-label="Search donor listings"
               className="pl-9"
             />
           </div>
         </div>
 
-        {filteredListings.length === 0 ? (
+        {errorMessage ? (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <AlertTitle>Unable to load your food listings</AlertTitle>
+            <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-3">
+              <span>{errorMessage}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={triggerReload}
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
+        {loading ? (
+          <div
+            aria-label="Loading donor listings"
+            className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          >
+            {[0, 1, 2].map((idx) => (
+              <Card key={idx}>
+                <CardHeader className="gap-3">
+                  <div className="flex justify-between">
+                    <Skeleton className="h-5 w-24" />
+                    <Skeleton className="h-5 w-20" />
+                  </div>
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-8 w-full" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : visibleListings.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
               <p className="text-sm font-medium text-foreground">
-                No listings match the current filter
+                {pagination.total === 0 && filterTab === "all"
+                  ? "You have not created any surplus food listings yet."
+                  : "No donor listings match the selected filter or search."}
               </p>
-              <LinkButton to="/donor/new" size="sm">
-                Post a new surplus batch
-              </LinkButton>
+              <div className="flex flex-wrap items-center gap-2">
+                {filterTab !== "all" || query ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setLoading(true);
+                      setErrorMessage(null);
+                      setFilterTab("all");
+                      setQuery("");
+                      setPage(1);
+                    }}
+                  >
+                    Reset filters
+                  </Button>
+                ) : null}
+                <LinkButton to="/donor/new" size="sm">
+                  Post a surplus food batch
+                </LinkButton>
+              </div>
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filteredListings.map((listing) => (
-              <DonorListingCard
-                key={listing.id}
-                listing={listing}
-                action={
-                  <div className="space-y-3 border-t border-border pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <SafeWindowCountdown
-                        expiresAt={listing.expiresAt}
-                        status={listing.status}
-                      />
-                      <span className="font-mono text-xs text-muted-foreground">
-                        OTP {listing.donorOtp ?? "482916"}
-                      </span>
+          <>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {visibleListings.map((listing) => (
+                <DonorListingCard
+                  key={listing.id}
+                  listing={listing}
+                  action={
+                    <div className="space-y-3 border-t border-border pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <SafeWindowCountdown
+                          expiresAt={listing.safeUntil}
+                          status={listing.status}
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          Posted{" "}
+                          {new Date(listing.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <LinkButton
+                        to={`/donor/listings/${listing.id}`}
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-between"
+                      >
+                        <span>View details &amp; manage</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </LinkButton>
                     </div>
-                    <LinkButton
-                      to={`/donor/listings/${listing.id}`}
-                      variant="outline"
-                      size="sm"
-                      className="w-full justify-between"
-                    >
-                      <span>View matching &amp; escalation</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </LinkButton>
-                  </div>
-                }
-              />
-            ))}
-          </div>
-        )}
-      </section>
+                  }
+                />
+              ))}
+            </div>
 
-      <section aria-label="Recent donor activity">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent rescue activity</CardTitle>
-            <CardDescription>
-              Live status updates across NGO offers and courier pickups (demo
-              state).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {offers.slice(0, 4).map((offer) => (
-              <div
-                key={offer.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-xs"
-              >
-                <div className="space-y-0.5">
-                  <Link
-                    to={`/donor/listings/${offer.listingId}`}
-                    className="font-semibold text-foreground hover:text-forest hover:underline"
-                  >
-                    {offer.listingTitle}
-                  </Link>
-                  <div className="text-muted-foreground">
-                    Matched with {offer.ngoName} ({formatMeals(offer.requestedMeals)})
-                  </div>
-                </div>
+            {pagination.totalPages > 1 ? (
+              <div className="flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
+                <span>
+                  Page {pagination.page} of {pagination.totalPages} (
+                  {pagination.total} total)
+                </span>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="font-mono tabular-nums">
-                    {offer.aiMatchScore.toFixed(1)}%
-                  </Badge>
-                  <StatusBadge kind="offer" status={offer.status} />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1 || loading}
+                    onClick={() => {
+                      setLoading(true);
+                      setPage((p) => Math.max(1, p - 1));
+                    }}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Previous</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= pagination.totalPages || loading}
+                    onClick={() => {
+                      setLoading(true);
+                      setPage((p) => Math.min(pagination.totalPages, p + 1));
+                    }}
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
                 </div>
               </div>
-            ))}
-          </CardContent>
-        </Card>
+            ) : null}
+          </>
+        )}
       </section>
     </>
   );

@@ -14,6 +14,12 @@ import {
   OFFER_STATUS_LABELS,
   PICKUP_STATUS_LABELS,
 } from "@/lib/formatters";
+import type { BackendListingStatus } from "@/types/donor";
+import type {
+  BackendNgoVerificationStatus,
+  BackendOfferStatus,
+  BackendRescueStatus,
+} from "@/types/ngo-api";
 import type {
   ListingStatus,
   OfferStatus,
@@ -22,10 +28,10 @@ import type {
 } from "@/types";
 
 type StatusDomain =
-  | { kind: "listing"; status: ListingStatus }
-  | { kind: "offer"; status: OfferStatus }
-  | { kind: "pickup"; status: PickupStatus }
-  | { kind: "verification"; status: VerificationStatus };
+  | { kind: "listing"; status: ListingStatus | BackendListingStatus }
+  | { kind: "offer"; status: OfferStatus | BackendOfferStatus }
+  | { kind: "pickup"; status: PickupStatus | BackendRescueStatus }
+  | { kind: "verification"; status: VerificationStatus | BackendNgoVerificationStatus };
 
 interface StatusMeta {
   label: string;
@@ -35,7 +41,7 @@ interface StatusMeta {
 
 function resolveStatusMeta(props: StatusDomain): StatusMeta {
   if (props.kind === "listing") {
-    const map: Record<ListingStatus, StatusMeta> = {
+    const map: Record<ListingStatus | BackendListingStatus, StatusMeta> = {
       available: {
         label: LISTING_STATUS_LABELS.available,
         variant: "success",
@@ -50,6 +56,21 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
         label: LISTING_STATUS_LABELS.pickup_scheduled,
         variant: "warning",
         icon: Truck,
+      },
+      reserved: {
+        label: "Reserved",
+        variant: "warning",
+        icon: Truck,
+      },
+      collected: {
+        label: "Collected",
+        variant: "secondary",
+        icon: ShieldCheck,
+      },
+      cancelled: {
+        label: "Cancelled",
+        variant: "outline",
+        icon: XCircle,
       },
       rescued: {
         label: LISTING_STATUS_LABELS.rescued,
@@ -66,11 +87,16 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
   }
 
   if (props.kind === "offer") {
-    const map: Record<OfferStatus, StatusMeta> = {
+    const map: Record<OfferStatus | BackendOfferStatus, StatusMeta> = {
       recommended: {
         label: OFFER_STATUS_LABELS.recommended,
         variant: "primary",
         icon: Sparkles,
+      },
+      queued: {
+        label: "Queued",
+        variant: "secondary",
+        icon: Clock,
       },
       pending: {
         label: OFFER_STATUS_LABELS.pending,
@@ -87,6 +113,16 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
         variant: "secondary",
         icon: XCircle,
       },
+      rejected: {
+        label: "Rejected",
+        variant: "secondary",
+        icon: XCircle,
+      },
+      cancelled: {
+        label: "Cancelled",
+        variant: "outline",
+        icon: XCircle,
+      },
       expired: {
         label: OFFER_STATUS_LABELS.expired,
         variant: "destructive",
@@ -97,11 +133,16 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
   }
 
   if (props.kind === "pickup") {
-    const map: Record<PickupStatus, StatusMeta> = {
+    const map: Record<PickupStatus | BackendRescueStatus, StatusMeta> = {
       scheduled: {
         label: PICKUP_STATUS_LABELS.scheduled,
         variant: "secondary",
         icon: Clock,
+      },
+      assigned: {
+        label: "Volunteer assigned",
+        variant: "primary",
+        icon: Truck,
       },
       driver_assigned: {
         label: PICKUP_STATUS_LABELS.driver_assigned,
@@ -118,6 +159,11 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
         variant: "primary",
         icon: ShieldCheck,
       },
+      in_transit: {
+        label: "In transit to NGO",
+        variant: "warning",
+        icon: Truck,
+      },
       in_transit_ngo: {
         label: PICKUP_STATUS_LABELS.in_transit_ngo,
         variant: "primary",
@@ -128,6 +174,11 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
         variant: "success",
         icon: CheckCircle2,
       },
+      cancelled: {
+        label: "Cancelled",
+        variant: "outline",
+        icon: XCircle,
+      },
       issue_reported: {
         label: PICKUP_STATUS_LABELS.issue_reported,
         variant: "destructive",
@@ -137,16 +188,26 @@ function resolveStatusMeta(props: StatusDomain): StatusMeta {
     return map[props.status];
   }
 
-  const map: Record<VerificationStatus, StatusMeta> = {
+  const map: Record<VerificationStatus | BackendNgoVerificationStatus, StatusMeta> = {
     verified: {
       label: "Verified NGO",
       variant: "success",
       icon: ShieldCheck,
     },
+    pending: {
+      label: "Pending verification",
+      variant: "warning",
+      icon: Clock,
+    },
     pending_review: {
       label: "Pending verification",
       variant: "warning",
       icon: Clock,
+    },
+    rejected: {
+      label: "Verification rejected",
+      variant: "destructive",
+      icon: XCircle,
     },
     suspended: {
       label: "Suspended",

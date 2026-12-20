@@ -1,11 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, ClipboardCheck, ShieldAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  ClipboardCheck,
+  Loader2,
+  MapPin,
+  ShieldAlert,
+} from "lucide-react";
 import { toast } from "sonner";
-import heroKitchenImg from "@/assets/hero-food-rescue.jpg";
 import { LinkButton, PageHeader } from "@/components/common";
-import { PhotoUploadPanel, VoiceIntakePanel } from "@/components/donor";
-import { Badge } from "@/components/ui/badge";
+import {
+  PhotoUploadPanel,
+  type DonorPhotoUploadItem,
+} from "@/components/donor/PhotoUploadPanel";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,56 +32,56 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useFoodRescueStore } from "@/context/DemoStoreContext";
-import { FOOD_CATEGORY_LABELS, STORAGE_LABELS } from "@/lib/formatters";
-import type {
-  DietaryPreference,
-  FoodCategory,
-  FoodListing,
-  StorageRequirement,
-  VoiceExtractionPreview,
-} from "@/types";
+import { useDonorApi } from "@/hooks/useDonorApi";
+import {
+  toLocalDateTimeInputValue,
+  validateListingFormFields,
+} from "@/lib/listing-form";
+import {
+  formatDonorApiError,
+  type DonorApiClient,
+} from "@/services/donor-api";
+import {
+  BACKEND_FOOD_CATEGORIES,
+  BACKEND_FOOD_CATEGORY_LABELS,
+  BACKEND_FOOD_TYPES,
+  BACKEND_FOOD_TYPE_LABELS,
+  BACKEND_QUANTITY_UNITS,
+  BACKEND_QUANTITY_UNIT_LABELS,
+  type BackendFoodCategory,
+  type BackendFoodType,
+  type BackendQuantityUnit,
+} from "@/types/donor";
 
-export function NewListingPage() {
+export interface NewListingPageProps {
+  readonly donorApi?: DonorApiClient;
+}
+
+export function NewListingPage(props: NewListingPageProps = {}) {
   const navigate = useNavigate();
-  const { activeUser, createListing } = useFoodRescueStore();
+  const defaultDonorApi = useDonorApi();
+  const donorApi = props.donorApi ?? defaultDonorApi;
 
-  const [title, setTitle] = useState("Wedding Vegetable & Chicken Biryani Trays");
-  const [description, setDescription] = useState(
-    "Surplus freshly cooked saffron biryani packed into sealed stainless chafing pans."
+  const [foodName, setFoodName] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState<BackendFoodCategory>("cooked_meal");
+  const [quantity, setQuantity] = useState("");
+  const [quantityUnit, setQuantityUnit] =
+    useState<BackendQuantityUnit>("plates");
+  const [foodType, setFoodType] = useState<BackendFoodType>("vegetarian");
+
+  const [preparedAtLocal, setPreparedAtLocal] = useState(() =>
+    toLocalDateTimeInputValue(new Date())
   );
-  const [donorName, setDonorName] = useState(
-    activeUser.role === "donor"
-      ? activeUser.organizationName
-      : "Royal Orchid Banquet Caterers"
+  const [safeUntilLocal, setSafeUntilLocal] = useState(() =>
+    toLocalDateTimeInputValue(new Date(Date.now() + 3 * 3_600_000))
   );
-  const [venueType, setVenueType] =
-    useState<FoodListing["donorVenueType"]>("caterer");
-  const [quantityKg, setQuantityKg] = useState("68");
-  const [estimatedMeals, setEstimatedMeals] = useState("200");
-  const [dietaryPreference, setDietaryPreference] =
-    useState<DietaryPreference>("mixed");
-  const [category, setCategory] = useState<FoodCategory>("prepared_hot_meals");
-  const [storage, setStorage] = useState<StorageRequirement>("hot_hold");
-  const [targetTemp, setTargetTemp] = useState("65°C – 70°C");
-  const [packagingSummary, setPackagingSummary] = useState(
-    "8 sealed stainless gastro pans"
-  );
-  const [preparedTime, setPreparedTime] = useState("19:00");
-  const [safeWindowHours, setSafeWindowHours] = useState("2.5");
-  const [pickupAddress, setPickupAddress] = useState(
-    "R.C. Dutt Road, Alkapuri, Vadodara"
-  );
-  const [district, setDistrict] = useState("Alkapuri");
-  const [allergensText, setAllergensText] = useState("Dairy (ghee), Tree nuts");
-  const [pickupInstructions, setPickupInstructions] = useState(
-    "Enter via Banquet Service Gate 2; ask Chef Vikram."
-  );
-  const [imageUrl, setImageUrl] = useState<string | null>(heroKitchenImg);
-  const [imageFileName, setImageFileName] = useState<string | null>(
-    "demo-banquet-trays.jpg"
-  );
-  const [aiExtractedFlag, setAiExtractedFlag] = useState(false);
+  const [pickupAddress, setPickupAddress] = useState("");
+  const [latitudeInput, setLatitudeInput] = useState("");
+  const [longitudeInput, setLongitudeInput] = useState("");
+  const [locating, setLocating] = useState(false);
+
+  const [photos, setPhotos] = useState<DonorPhotoUploadItem[]>([]);
 
   const [checks, setChecks] = useState({
     prepRecorded: false,
@@ -82,85 +90,111 @@ export function NewListingPage() {
     deadlineConfirmed: false,
     declarationAccepted: false,
   });
-  const [formError, setFormError] = useState<string | null>(null);
 
-  const handleApplyVoiceExtraction = (extracted: VoiceExtractionPreview) => {
-    setTitle(extracted.title);
-    setDescription(extracted.description);
-    setQuantityKg(String(extracted.quantityKg));
-    setEstimatedMeals(String(extracted.estimatedMeals));
-    setDietaryPreference(extracted.dietaryPreference);
-    setCategory(extracted.category);
-    setStorage(extracted.storage);
-    setAllergensText(extracted.allergens.join(", "));
-    setSafeWindowHours(String(extracted.safeWindowHours));
-    setAiExtractedFlag(true);
-    toast.success("Simulated AI extraction populated editable fields below");
-  };
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const allChecked = Object.values(checks).every(Boolean);
+  const hasUploadingPhotos = photos.some(
+    (item) => item.status === "requesting_url" || item.status === "uploading"
+  );
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleUseBrowserLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setFormError(
+        "Browser geolocation is unavailable. Enter latitude and longitude manually."
+      );
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLatitudeInput(position.coords.latitude.toFixed(6));
+        setLongitudeInput(position.coords.longitude.toFixed(6));
+        setLocating(false);
+        toast.success("Coordinates populated from browser location");
+      },
+      () => {
+        setLocating(false);
+        setFormError(
+          "Could not read browser location. Enter latitude and longitude manually."
+        );
+      },
+      { timeout: 10_000 }
+    );
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const mealsNum = Number(estimatedMeals);
-    const kgNum = Number(quantityKg);
-    const hoursNum = Number(safeWindowHours);
+    if (submitting) return;
 
-    if (!title.trim() || !donorName.trim() || !pickupAddress.trim()) {
-      setFormError("Food name, donor organization, and pickup address are required.");
-      return;
-    }
-    if (!Number.isFinite(mealsNum) || mealsNum <= 0 || !Number.isFinite(kgNum) || kgNum <= 0) {
-      setFormError("Enter valid positive numbers for quantity (kg) and portions.");
-      return;
-    }
-    if (!Number.isFinite(hoursNum) || hoursNum < 0.5) {
-      setFormError("Safe-until window must be at least 0.5 hours.");
-      return;
-    }
-    if (!allChecked) {
-      setFormError("Confirm all donor food-handling checklist items before publishing.");
-      return;
-    }
-
-    setFormError(null);
-    const created = createListing({
-      title,
-      description,
-      donorName,
-      donorVenueType: venueType,
-      category,
-      storage,
-      dietaryPreference,
-      dietaryTags:
-        dietaryPreference === "veg" ? ["vegetarian"] : ["halal"],
-      allergens: allergensText
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      quantityKg: kgNum,
-      estimatedMeals: Math.round(mealsNum),
-      packagingSummary,
-      targetTempCelsius: targetTemp,
-      pickupAddress,
-      district,
-      pickupInstructions,
-      preparedAtIso: new Date().toISOString(),
-      safeWindowHours: hoursNum,
-      imageUrl: imageUrl ?? undefined,
+    const validated = validateListingFormFields({
+      fields: {
+        foodName,
+        description,
+        category,
+        quantity,
+        quantityUnit,
+        foodType,
+        preparedAtLocal,
+        safeUntilLocal,
+        pickupAddress,
+        latitudeInput,
+        longitudeInput,
+      },
+      photos,
+      requireFutureSafeUntil: true,
     });
 
-    toast.success(
-      `Demo listing published — AI ranked eligible NGOs for ${created.estimatedMeals} portions`
-    );
-    navigate(`/donor/listings/${created.id}`);
+    if (!validated.ok) {
+      setFormError(validated.error);
+      return;
+    }
+
+    if (!allChecked) {
+      setFormError(
+        "Confirm all donor food-handling checklist items before publishing."
+      );
+      return;
+    }
+
+    const v = validated.value;
+
+    setFormError(null);
+    setSubmitting(true);
+
+    try {
+      const created = await donorApi.createListing({
+        foodName: v.foodName,
+        ...(v.description ? { description: v.description } : {}),
+        category: v.category,
+        quantity: v.quantity,
+        quantityUnit: v.quantityUnit,
+        foodType: v.foodType,
+        preparedAt: v.preparedAtIso,
+        safeUntil: v.safeUntilIso,
+        pickupAddress: v.pickupAddress,
+        location: v.location,
+        imageObjectKeys: v.imageObjectKeys,
+      });
+
+      toast.success("Surplus food listing created");
+      navigate(`/donor/listings/${created.id}`);
+    } catch (error: unknown) {
+      const message = formatDonorApiError(error);
+      setFormError(message);
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <>
       <PageHeader
         title="Start a Food Rescue"
-        description="Log surplus food via voice note, photograph upload, or structured manual entry. Review extracted details before dispatching to NGOs."
+        description="Log surplus food details, upload photographs to private S3 storage, and confirm pickup deadlines."
         action={
           <LinkButton to="/donor" variant="outline">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -169,114 +203,108 @@ export function NewListingPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <VoiceIntakePanel onApplyExtraction={handleApplyVoiceExtraction} />
-        <PhotoUploadPanel
-          imageUrl={imageUrl}
-          fileName={imageFileName}
-          onChange={(url, name) => {
-            setImageUrl(url);
-            setImageFileName(name);
-          }}
-        />
-      </div>
+      <PhotoUploadPanel
+        items={photos}
+        onItemsChange={setPhotos}
+        donorApi={donorApi}
+        disabled={submitting}
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
         <Card>
           <CardHeader className="gap-2 border-b border-border pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <ClipboardCheck className="h-4 w-4 text-forest" aria-hidden="true" />
-                <span>Method 3 &amp; AI Confirmation: Editable Listing Details</span>
-              </CardTitle>
-              {aiExtractedFlag ? (
-                <Badge variant="success">
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  <span>AI-extracted preview — confirm fields</span>
-                </Badge>
-              ) : (
-                <Badge variant="outline">Manual / editable preview</Badge>
-              )}
-            </div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ClipboardCheck
+                className="h-4 w-4 text-forest"
+                aria-hidden="true"
+              />
+              <span>Surplus Listing Details</span>
+            </CardTitle>
             <CardDescription>
-              Donors must review and confirm every extracted quantity, dietary
-              label, and safe-use window prior to matching.
+              All fields map directly to the FoodRescue backend listing schema.
+              Donor preparation and safe-until times require explicit confirmation.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="lst-title">Food name</Label>
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+              <Label htmlFor="lst-food-name">Food name</Label>
               <Input
-                id="lst-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="lst-donor">Donor organization</Label>
-              <Input
-                id="lst-donor"
-                value={donorName}
-                onChange={(e) => setDonorName(e.target.value)}
+                id="lst-food-name"
+                value={foodName}
+                onChange={(e) => setFoodName(e.target.value)}
+                placeholder="e.g., Fresh Vegetable Pulao Trays"
+                maxLength={120}
+                required
               />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
-              <Label htmlFor="lst-desc">Description &amp; preparation notes</Label>
+              <Label htmlFor="lst-description">
+                Description &amp; handling notes (optional)
+              </Label>
               <Textarea
-                id="lst-desc"
+                id="lst-description"
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                placeholder="Sealed stainless containers, allergens, or gate instructions"
+                maxLength={1000}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lst-meals">Estimated portions</Label>
+              <Label htmlFor="lst-quantity">Quantity</Label>
               <Input
-                id="lst-meals"
+                id="lst-quantity"
                 type="number"
-                min={1}
-                value={estimatedMeals}
-                onChange={(e) => setEstimatedMeals(e.target.value)}
+                step="any"
+                min="0.1"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="e.g., 80"
+                required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lst-kg">Quantity (kg)</Label>
-              <Input
-                id="lst-kg"
-                type="number"
-                step="0.5"
-                min={1}
-                value={quantityKg}
-                onChange={(e) => setQuantityKg(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Veg / Non-Veg</Label>
+              <Label>Quantity unit</Label>
               <Select
-                value={dietaryPreference}
+                value={quantityUnit}
                 onValueChange={(v) => {
-                  if (v) setDietaryPreference(v as DietaryPreference);
+                  if (v) setQuantityUnit(v as BackendQuantityUnit);
                 }}
               >
-                <SelectTrigger aria-label="Veg or non-veg classification">
-                  <span>
-                    {dietaryPreference === "veg"
-                      ? "Vegetarian only"
-                      : dietaryPreference === "non_veg"
-                        ? "Non-vegetarian"
-                        : "Mixed (Veg & Non-Veg)"}
-                  </span>
+                <SelectTrigger aria-label="Quantity unit">
+                  <span>{BACKEND_QUANTITY_UNIT_LABELS[quantityUnit]}</span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="veg">Vegetarian only</SelectItem>
-                  <SelectItem value="non_veg">Non-vegetarian</SelectItem>
-                  <SelectItem value="mixed">Mixed (Veg &amp; Non-Veg)</SelectItem>
+                  {BACKEND_QUANTITY_UNITS.map((unit) => (
+                    <SelectItem key={unit} value={unit}>
+                      {BACKEND_QUANTITY_UNIT_LABELS[unit]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Food type</Label>
+              <Select
+                value={foodType}
+                onValueChange={(v) => {
+                  if (v) setFoodType(v as BackendFoodType);
+                }}
+              >
+                <SelectTrigger aria-label="Food type">
+                  <span>{BACKEND_FOOD_TYPE_LABELS[foodType]}</span>
+                </SelectTrigger>
+                <SelectContent>
+                  {BACKEND_FOOD_TYPES.map((ft) => (
+                    <SelectItem key={ft} value={ft}>
+                      {BACKEND_FOOD_TYPE_LABELS[ft]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -286,18 +314,16 @@ export function NewListingPage() {
               <Select
                 value={category}
                 onValueChange={(v) => {
-                  if (v) setCategory(v as FoodCategory);
+                  if (v) setCategory(v as BackendFoodCategory);
                 }}
               >
                 <SelectTrigger aria-label="Food category">
-                  <span>{FOOD_CATEGORY_LABELS[category]}</span>
+                  <span>{BACKEND_FOOD_CATEGORY_LABELS[category]}</span>
                 </SelectTrigger>
                 <SelectContent>
-                  {(
-                    Object.keys(FOOD_CATEGORY_LABELS) as FoodCategory[]
-                  ).map((cat) => (
+                  {BACKEND_FOOD_CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {FOOD_CATEGORY_LABELS[cat]}
+                      {BACKEND_FOOD_CATEGORY_LABELS[cat]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -305,123 +331,88 @@ export function NewListingPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Storage requirement</Label>
-              <Select
-                value={storage}
-                onValueChange={(v) => {
-                  if (v) setStorage(v as StorageRequirement);
-                }}
-              >
-                <SelectTrigger aria-label="Storage requirement">
-                  <span>{STORAGE_LABELS[storage]}</span>
-                </SelectTrigger>
-                <SelectContent>
-                  {(
-                    Object.keys(STORAGE_LABELS) as StorageRequirement[]
-                  ).map((st) => (
-                    <SelectItem key={st} value={st}>
-                      {STORAGE_LABELS[st]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Venue type</Label>
-              <Select
-                value={venueType}
-                onValueChange={(v) => {
-                  if (v) setVenueType(v as FoodListing["donorVenueType"]);
-                }}
-              >
-                <SelectTrigger aria-label="Venue type">
-                  <span className="capitalize">{venueType.replace("_", " ")}</span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="caterer">Caterer / Wedding</SelectItem>
-                  <SelectItem value="hotel">Hotel</SelectItem>
-                  <SelectItem value="restaurant">Restaurant</SelectItem>
-                  <SelectItem value="event_organizer">Event / Hostel</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="lst-prep">Preparation time</Label>
+              <Label htmlFor="lst-prepared-at">Prepared at</Label>
               <Input
-                id="lst-prep"
-                type="time"
-                value={preparedTime}
-                onChange={(e) => setPreparedTime(e.target.value)}
+                id="lst-prepared-at"
+                type="datetime-local"
+                value={preparedAtLocal}
+                onChange={(e) => setPreparedAtLocal(e.target.value)}
+                required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lst-safe">Safe-until window (hours from now)</Label>
+              <Label htmlFor="lst-safe-until">Safe-until deadline</Label>
               <Input
-                id="lst-safe"
-                type="number"
-                step="0.5"
-                min={0.5}
-                max={24}
-                value={safeWindowHours}
-                onChange={(e) => setSafeWindowHours(e.target.value)}
+                id="lst-safe-until"
+                type="datetime-local"
+                value={safeUntilLocal}
+                onChange={(e) => setSafeUntilLocal(e.target.value)}
+                required
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="lst-temp">Holding temperature</Label>
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+              <Label htmlFor="lst-pickup-address">Pickup address</Label>
               <Input
-                id="lst-temp"
-                value={targetTemp}
-                onChange={(e) => setTargetTemp(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="lst-addr">Pickup address</Label>
-              <Input
-                id="lst-addr"
+                id="lst-pickup-address"
                 value={pickupAddress}
                 onChange={(e) => setPickupAddress(e.target.value)}
+                placeholder="Street address, landmark, city"
+                maxLength={300}
+                required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lst-district">District / Neighborhood</Label>
+              <Label htmlFor="lst-latitude">Latitude (-90 to 90)</Label>
               <Input
-                id="lst-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
+                id="lst-latitude"
+                type="number"
+                step="any"
+                min={-90}
+                max={90}
+                value={latitudeInput}
+                onChange={(e) => setLatitudeInput(e.target.value)}
+                placeholder="e.g., 22.3072"
+                required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lst-pack">Packaging summary</Label>
+              <Label htmlFor="lst-longitude">Longitude (-180 to 180)</Label>
               <Input
-                id="lst-pack"
-                value={packagingSummary}
-                onChange={(e) => setPackagingSummary(e.target.value)}
+                id="lst-longitude"
+                type="number"
+                step="any"
+                min={-180}
+                max={180}
+                value={longitudeInput}
+                onChange={(e) => setLongitudeInput(e.target.value)}
+                placeholder="e.g., 73.1812"
+                required
               />
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="lst-allergens">Allergen information (comma-separated)</Label>
-              <Input
-                id="lst-allergens"
-                value={allergensText}
-                onChange={(e) => setAllergensText(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="lst-instr">Pickup instructions</Label>
-              <Input
-                id="lst-instr"
-                value={pickupInstructions}
-                onChange={(e) => setPickupInstructions(e.target.value)}
-              />
+            <div className="flex items-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={locating || submitting}
+                onClick={handleUseBrowserLocation}
+              >
+                {locating ? (
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>Use browser coordinates</span>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -429,33 +420,36 @@ export function NewListingPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldAlert className="h-4 w-4 text-warning" aria-hidden="true" />
-              <span>Donor Safety Attestation Checklist</span>
+              <ShieldAlert
+                className="h-4 w-4 text-warning"
+                aria-hidden="true"
+              />
+              <span>Donor Handling Confirmation Checklist</span>
             </CardTitle>
             <CardDescription>
-              Operational UI checklist only — completing this form does not
-              certify or guarantee food safety on its own.
+              Donor-reported preparation time and safe-until deadline only — the
+              platform does not independently inspect or certify food safety.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {(
               [
-                ["prepRecorded", "Preparation time accurately recorded"],
+                ["prepRecorded", "Preparation timestamp accurately recorded"],
                 [
                   "storageConfirmed",
-                  "Storage conditions & holding temperature confirmed",
+                  "Storage conditions & temperature handling confirmed",
                 ],
                 [
                   "handlingCompleted",
-                  "Food handling & sealed packaging checklist completed",
+                  "Hygienic sealed packaging completed prior to pickup",
                 ],
                 [
                   "deadlineConfirmed",
-                  "Safe-use pickup deadline verified for rescue transit",
+                  "Safe-until consumption deadline verified",
                 ],
                 [
                   "declarationAccepted",
-                  "Donor declaration: unserved, hygienic surplus ready for dispatch",
+                  "Unserved surplus batch ready for collection",
                 ],
               ] as const
             ).map(([key, label]) => (
@@ -466,7 +460,10 @@ export function NewListingPage() {
                 <Checkbox
                   checked={checks[key]}
                   onCheckedChange={(checked) =>
-                    setChecks((prev) => ({ ...prev, [key]: Boolean(checked) }))
+                    setChecks((prev) => ({
+                      ...prev,
+                      [key]: Boolean(checked),
+                    }))
                   }
                 />
                 <span>{label}</span>
@@ -474,18 +471,42 @@ export function NewListingPage() {
             ))}
 
             {formError ? (
-              <p className="text-xs font-medium text-destructive" role="alert">
-                {formError}
-              </p>
+              <Alert variant="destructive">
+                <AlertTitle>Cannot publish listing</AlertTitle>
+                <AlertDescription className="space-y-1">
+                  <p>{formError}</p>
+                  {photos.some((p) => p.status === "uploaded") ? (
+                    <p className="text-xs opacity-90">
+                      Uploaded photographs remain attached above so you can fix
+                      fields and retry without re-uploading. Unreferenced
+                      abandoned uploads rely on S3 bucket lifecycle expiration.
+                    </p>
+                  ) : null}
+                </AlertDescription>
+              </Alert>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <span className="text-xs text-muted-foreground">
-                Submitting ranks eligible NGOs and initiates offer dispatch in
-                demo state.
+                Submits directly to POST /api/v1/listings with verified S3 image
+                keys.
               </span>
-              <Button type="submit" size="lg">
-                Confirm &amp; Launch Rescue Matching
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting || hasUploadingPhotos}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Publishing listing...</span>
+                  </>
+                ) : (
+                  <span>Publish Food Listing</span>
+                )}
               </Button>
             </div>
           </CardContent>

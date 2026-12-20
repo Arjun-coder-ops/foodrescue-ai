@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import type { BackendListingStatus } from "@/types/donor";
 import type { ListingStatus } from "@/types";
 
 export interface SafeWindowCountdownProps {
   readonly expiresAt: string;
-  readonly status?: ListingStatus;
+  readonly status?: ListingStatus | BackendListingStatus;
 }
 
 function computeRemainingSeconds(expiresAt: string): number {
@@ -32,11 +33,20 @@ export function SafeWindowCountdown({
     return () => window.clearInterval(interval);
   }, [expiresAt]);
 
-  if (status === "rescued") {
+  if (status === "rescued" || status === "collected") {
     return (
       <Badge variant="success" className="font-mono tabular-nums">
         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-        <span>Rescued on time</span>
+        <span>{status === "collected" ? "Collected" : "Rescued on time"}</span>
+      </Badge>
+    );
+  }
+
+  if (status === "cancelled") {
+    return (
+      <Badge variant="outline" className="font-mono tabular-nums">
+        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+        <span>Listing cancelled</span>
       </Badge>
     );
   }

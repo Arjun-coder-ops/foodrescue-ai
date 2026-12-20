@@ -1,4 +1,4 @@
-import { Clock, MapPin, Thermometer, Utensils } from "lucide-react";
+import { Clock, Image as ImageIcon, MapPin, Utensils } from "lucide-react";
 import { StatusBadge } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,21 +8,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { formatTimeWindow } from "@/lib/formatters";
 import {
-  FOOD_CATEGORY_LABELS,
-  STORAGE_LABELS,
-  formatMeals,
-  formatTimeWindow,
-  formatWeightKg,
-} from "@/lib/formatters";
-import type { FoodListing } from "@/types";
+  BACKEND_FOOD_CATEGORY_LABELS,
+  BACKEND_FOOD_TYPE_LABELS,
+  BACKEND_QUANTITY_UNIT_LABELS,
+  type BackendFoodListing,
+} from "@/types/donor";
 
-interface DonorListingCardProps {
-  listing: FoodListing;
+export interface DonorListingCardProps {
+  listing: BackendFoodListing;
   action?: React.ReactNode;
 }
 
-/** Reusable surplus food batch card for donor and marketplace views. */
+/** Reusable surplus food batch card backed by GET /api/v1/listings/mine data. */
 export function DonorListingCard({ listing, action }: DonorListingCardProps) {
   return (
     <Card className="flex flex-col justify-between">
@@ -30,12 +29,18 @@ export function DonorListingCard({ listing, action }: DonorListingCardProps) {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <StatusBadge kind="listing" status={listing.status} />
           <Badge variant="outline" className="tabular-nums">
-            Urgency {listing.aiUrgencyScore}/100
+            <ImageIcon className="h-3 w-3" aria-hidden="true" />
+            <span>
+              {listing.images.length}{" "}
+              {listing.images.length === 1 ? "photo" : "photos"}
+            </span>
           </Badge>
         </div>
         <div className="space-y-1">
-          <CardTitle className="leading-snug">{listing.title}</CardTitle>
-          <CardDescription>{listing.donorName}</CardDescription>
+          <CardTitle className="leading-snug">{listing.foodName}</CardTitle>
+          <CardDescription className="line-clamp-2">
+            {listing.description ?? listing.pickupAddress}
+          </CardDescription>
         </div>
       </CardHeader>
 
@@ -44,30 +49,29 @@ export function DonorListingCard({ listing, action }: DonorListingCardProps) {
           <div className="flex items-center gap-1.5 text-foreground">
             <Utensils className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
             <span className="font-medium tabular-nums">
-              {formatMeals(listing.estimatedMeals)}
+              {listing.quantity}{" "}
+              {BACKEND_QUANTITY_UNIT_LABELS[listing.quantityUnit]}
             </span>
           </div>
-          <div className="text-right font-medium text-muted-foreground tabular-nums">
-            {formatWeightKg(listing.quantityKg)}
+          <div className="text-right font-medium text-muted-foreground">
+            {BACKEND_FOOD_TYPE_LABELS[listing.foodType]}
           </div>
-          <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Thermometer className="h-3.5 w-3.5 text-emerald" aria-hidden="true" />
-            <span>{STORAGE_LABELS[listing.storage]}</span>
-          </div>
-          <div className="flex items-center justify-end gap-1.5 text-muted-foreground tabular-nums">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="col-span-2 flex items-center gap-1.5 text-muted-foreground tabular-nums">
+            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              {formatTimeWindow(listing.pickupWindowStart, listing.pickupWindowEnd)}
+              Window {formatTimeWindow(listing.preparedAt, listing.safeUntil)}
             </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{listing.district}</span>
+          <span className="inline-flex min-w-0 items-center gap-1 truncate">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{listing.pickupAddress}</span>
           </span>
-          <Badge variant="secondary">{FOOD_CATEGORY_LABELS[listing.category]}</Badge>
+          <Badge variant="secondary">
+            {BACKEND_FOOD_CATEGORY_LABELS[listing.category]}
+          </Badge>
         </div>
 
         {action ? <div className="pt-1">{action}</div> : null}

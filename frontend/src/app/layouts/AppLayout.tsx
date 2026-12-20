@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { MotionConfig, motion } from "framer-motion";
 import {
+  AlertTriangle,
   BarChart3,
   Bell,
   Building2,
@@ -9,6 +10,7 @@ import {
   HandHeart,
   LayoutDashboard,
   Leaf,
+  LogOut,
   Menu,
   Moon,
   PackagePlus,
@@ -21,7 +23,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { LinkButton } from "@/components/common";
+import { NgoNotificationPopover } from "@/components/common/NotificationCenterPopover";
 import { useTheme } from "@/components/theme-provider";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,12 +34,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -52,38 +50,94 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/context/AuthContext";
 import { useFoodRescueStore } from "@/context/DemoStoreContext";
 import { cn } from "@/lib/utils";
-import type { UserRole } from "@/types";
+import type { BackendUserRole } from "@/types/auth";
 
 interface NavDestination {
   label: string;
   to: string;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
+  roles: readonly BackendUserRole[];
 }
 
 const PRIMARY_NAV: NavDestination[] = [
-  { label: "Overview", to: "/overview", icon: LayoutDashboard, end: true },
-  { label: "Donor Surplus", to: "/donor", icon: PackagePlus },
-  { label: "NGO Marketplace", to: "/ngo", icon: Building2 },
-  { label: "Pickup Dispatch", to: "/pickups", icon: Truck },
-  { label: "Volunteer Portal", to: "/volunteer", icon: HandHeart },
-  { label: "Impact Analytics", to: "/impact", icon: BarChart3 },
+  {
+    label: "Overview",
+    to: "/overview",
+    icon: LayoutDashboard,
+    end: true,
+    roles: ["donor", "ngo", "volunteer", "admin"],
+  },
+  {
+    label: "Donor Surplus",
+    to: "/donor",
+    icon: PackagePlus,
+    roles: ["donor"],
+  },
+  {
+    label: "NGO Marketplace",
+    to: "/ngo",
+    icon: Building2,
+    roles: ["ngo"],
+  },
+  {
+    label: "Pickup Dispatch",
+    to: "/pickups",
+    icon: Truck,
+    roles: ["donor", "ngo", "volunteer", "admin"],
+  },
+  {
+    label: "Volunteer Portal",
+    to: "/volunteer",
+    icon: HandHeart,
+    roles: ["volunteer"],
+  },
+  {
+    label: "Impact Analytics",
+    to: "/impact",
+    icon: BarChart3,
+    roles: ["donor", "ngo", "volunteer", "admin"],
+  },
 ];
 
 const ADMIN_NAV: NavDestination[] = [
-  { label: "Admin Console", to: "/admin", icon: Shield, end: true },
-  { label: "NGO Verification", to: "/admin/ngos", icon: ShieldCheck },
-  { label: "Listing Audit", to: "/admin/listings", icon: ClipboardCheck },
+  {
+    label: "Admin Console",
+    to: "/admin",
+    icon: Shield,
+    end: true,
+    roles: ["admin"],
+  },
+  {
+    label: "NGO Verification",
+    to: "/admin/ngos",
+    icon: ShieldCheck,
+    roles: ["admin"],
+  },
+  {
+    label: "Listing Audit",
+    to: "/admin/listings",
+    icon: ClipboardCheck,
+    roles: ["admin"],
+  },
 ];
 
-const ROLE_LABELS: Record<UserRole, string> = {
+const ROLE_LABELS: Record<BackendUserRole, string> = {
   donor: "Donor",
   ngo: "NGO",
-  courier: "Volunteer",
+  volunteer: "Volunteer",
   admin: "Admin",
 };
+
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "FR";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 function BrandMark() {
   return (
@@ -107,16 +161,20 @@ function BrandMark() {
 }
 
 interface SidebarNavLinksProps {
+  role: BackendUserRole;
   onNavigate?: () => void;
 }
 
-function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
+function SidebarNavLinks({ role, onNavigate }: SidebarNavLinksProps) {
+  const visiblePrimary = PRIMARY_NAV.filter((item) => item.roles.includes(role));
+  const visibleAdmin = ADMIN_NAV.filter((item) => item.roles.includes(role));
+
   return (
     <>
       <SidebarGroup>
         <SidebarGroupLabel>Operations</SidebarGroupLabel>
         <nav aria-label="Primary modules" className="flex flex-col gap-1">
-          {PRIMARY_NAV.map((item) => {
+          {visiblePrimary.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -142,50 +200,58 @@ function SidebarNavLinks({ onNavigate }: SidebarNavLinksProps) {
         </nav>
       </SidebarGroup>
 
-      <Separator className="my-2" />
+      {visibleAdmin.length > 0 ? (
+        <>
+          <Separator className="my-2" />
 
-      <SidebarGroup>
-        <SidebarGroupLabel>Admin &amp; Governance</SidebarGroupLabel>
-        <nav aria-label="Admin modules" className="flex flex-col gap-1">
-          {ADMIN_NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-fast",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                    isActive
-                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground [box-shadow:var(--shadow-s)]"
-                      : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
-                  )
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-      </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Admin &amp; Governance</SidebarGroupLabel>
+            <nav aria-label="Admin modules" className="flex flex-col gap-1">
+              {visibleAdmin.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-fast",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                        isActive
+                          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground [box-shadow:var(--shadow-s)]"
+                          : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
+                      )
+                    }
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </SidebarGroup>
+        </>
+      ) : null}
 
-      <Separator className="my-2" />
+      {role === "donor" ? (
+        <>
+          <Separator className="my-2" />
 
-      <SidebarGroup>
-        <SidebarGroupLabel>Quick action</SidebarGroupLabel>
-        <LinkButton
-          to="/donor/new"
-          className="w-full justify-start"
-          onClick={onNavigate}
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Start a Food Rescue</span>
-        </LinkButton>
-      </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Quick action</SidebarGroupLabel>
+            <LinkButton
+              to="/donor/new"
+              className="w-full justify-start"
+              onClick={onNavigate}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Start a Food Rescue</span>
+            </LinkButton>
+          </SidebarGroup>
+        </>
+      ) : null}
     </>
   );
 }
@@ -194,15 +260,14 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const location = useLocation();
-  const {
-    activeRole,
-    activeUser,
-    offers,
-    escalations,
-    ngos,
-    signInAsRole,
-    resetDemoData,
-  } = useFoodRescueStore();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const { offers, escalations, ngos, resetDemoData } = useFoodRescueStore();
+
+  const currentRole: BackendUserRole = user?.role ?? "donor";
+  const displayName = user?.fullName ?? "FoodRescue User";
+  const displaySubline = user?.email ?? "Authenticated account";
+  const initials = getInitials(displayName);
 
   const isDark =
     theme === "dark" ||
@@ -232,7 +297,7 @@ export function AppLayout() {
           </SidebarHeader>
 
           <SidebarContent className="px-3 py-3">
-            <SidebarNavLinks />
+            <SidebarNavLinks role={currentRole} />
           </SidebarContent>
 
           <SidebarFooter className="flex flex-col gap-3 py-3">
@@ -240,20 +305,20 @@ export function AppLayout() {
               <div className="flex min-w-0 items-center gap-2.5">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-sage-tint text-xs font-semibold text-forest">
-                    {activeUser.avatarInitials}
+                    {initials}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-foreground">
-                    {activeUser.name}
+                    {displayName}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {activeUser.organizationName}
+                    {displaySubline}
                   </p>
                 </div>
               </div>
               <Badge variant="secondary" className="shrink-0 text-[11px]">
-                {ROLE_LABELS[activeRole]}
+                {ROLE_LABELS[currentRole]}
               </Badge>
             </div>
           </SidebarFooter>
@@ -284,21 +349,24 @@ export function AppLayout() {
                       </SheetTitle>
                     </SheetHeader>
                     <div className="flex-1 overflow-y-auto px-3 py-3">
-                      <SidebarNavLinks onNavigate={() => setMobileOpen(false)} />
+                      <SidebarNavLinks
+                        role={currentRole}
+                        onNavigate={() => setMobileOpen(false)}
+                      />
                     </div>
                     <div className="border-t border-border px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <Avatar className="h-8 w-8">
                           <AvatarFallback className="bg-sage-tint text-xs font-semibold text-forest">
-                            {activeUser.avatarInitials}
+                            {initials}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium text-foreground">
-                            {activeUser.name}
+                            {displayName}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
-                            {ROLE_LABELS[activeRole]} workspace
+                            {ROLE_LABELS[currentRole]} workspace
                           </p>
                         </div>
                       </div>
@@ -308,112 +376,101 @@ export function AppLayout() {
               </div>
 
               <div className="hidden items-center gap-2 sm:flex">
-                <Badge variant="outline">Illustrative Demo Workspace</Badge>
+                <Badge variant="outline">Cognito Authenticated</Badge>
+                <Badge variant="secondary">Role: {ROLE_LABELS[currentRole]}</Badge>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={activeRole}
-                onValueChange={(value) => {
-                  const nextRole = value as UserRole;
-                  signInAsRole(nextRole);
-                  toast.success(
-                    `Switched demo workspace to ${ROLE_LABELS[nextRole]} role`
-                  );
-                }}
-              >
-                <SelectTrigger
-                  className="h-8 w-[144px] text-xs"
-                  aria-label="Switch demo role"
-                >
-                  <span>Role: {ROLE_LABELS[activeRole]}</span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="donor">Role: Donor</SelectItem>
-                  <SelectItem value="ngo">Role: NGO</SelectItem>
-                  <SelectItem value="courier">Role: Volunteer</SelectItem>
-                  <SelectItem value="admin">Role: Admin</SelectItem>
-                </SelectContent>
-              </Select>
+              {user?.role === "ngo" && user.ngoVerificationStatus !== "verified" ? (
+                <Badge variant="warning">
+                  NGO Verification: {user.ngoVerificationStatus}
+                </Badge>
+              ) : null}
 
-              <Popover>
-                <PopoverTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`Active rescue alerts (${alertCount})`}
-                    />
-                  }
-                >
-                  <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="tabular-nums">{alertCount}</span>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground">
-                      Simulated workflow activity
-                    </span>
-                    <Badge variant="secondary">{alertCount} active</Badge>
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    {activeEscalations.map((esc) => (
-                      <Link
-                        key={esc.listingId}
-                        to={`/donor/listings/${esc.listingId}`}
-                        className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
-                      >
-                        <div className="font-medium text-foreground">
-                          {esc.currentNgoName ?? "Escalation active"}
-                        </div>
-                        <div className="text-muted-foreground">
-                          Listing {esc.listingId} awaiting response
-                        </div>
-                      </Link>
-                    ))}
-                    {pendingOffers.slice(0, 2).map((offer) => (
-                      <Link
-                        key={offer.id}
-                        to={`/ngo/offers/${offer.id}`}
-                        className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
-                      >
-                        <div className="font-medium text-foreground">
-                          Offer for {offer.ngoName}
-                        </div>
-                        <div className="text-muted-foreground">
-                          {offer.listingTitle}
-                        </div>
-                      </Link>
-                    ))}
-                    {pendingNgos.map((ngo) => (
-                      <Link
-                        key={ngo.id}
-                        to="/admin/ngos"
-                        className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
-                      >
-                        <div className="font-medium text-foreground">
-                          NGO verification pending
-                        </div>
-                        <div className="text-muted-foreground">{ngo.name}</div>
-                      </Link>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
+              {currentRole === "ngo" ? (
+                <NgoNotificationPopover />
+              ) : (
+                <Popover>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Active rescue alerts (${alertCount})`}
+                      />
+                    }
+                  >
+                    <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="tabular-nums">{alertCount}</span>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-80 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-foreground">
+                        Simulated workflow activity
+                      </span>
+                      <Badge variant="secondary">{alertCount} active</Badge>
+                    </div>
+                    <div className="space-y-2 text-xs">
+                      {activeEscalations.map((esc) => (
+                        <Link
+                          key={esc.listingId}
+                          to={`/donor/listings/${esc.listingId}`}
+                          className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
+                        >
+                          <div className="font-medium text-foreground">
+                            {esc.currentNgoName ?? "Escalation active"}
+                          </div>
+                          <div className="text-muted-foreground">
+                            Listing {esc.listingId} awaiting response
+                          </div>
+                        </Link>
+                      ))}
+                      {pendingOffers.slice(0, 2).map((offer) => (
+                        <Link
+                          key={offer.id}
+                          to={`/ngo/offers/${offer.id}`}
+                          className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
+                        >
+                          <div className="font-medium text-foreground">
+                            Offer for {offer.ngoName}
+                          </div>
+                          <div className="text-muted-foreground">
+                            {offer.listingTitle}
+                          </div>
+                        </Link>
+                      ))}
+                      {pendingNgos.map((ngo) => (
+                        <Link
+                          key={ngo.id}
+                          to="/admin/ngos"
+                          className="block rounded-md border border-border bg-muted/40 p-2.5 hover:bg-accent/50"
+                        >
+                          <div className="font-medium text-foreground">
+                            NGO verification pending
+                          </div>
+                          <div className="text-muted-foreground">{ngo.name}</div>
+                        </Link>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              )}
 
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => {
-                  resetDemoData();
-                  toast.success("Demo simulation state reset to baseline");
-                }}
-                aria-label="Reset demo data"
-                title="Reset demo data"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
+              {currentRole !== "ngo" && currentRole !== "donor" ? (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => {
+                    resetDemoData();
+                    toast.success("Demo simulation state reset to baseline");
+                  }}
+                  aria-label="Reset demo data"
+                  title="Reset demo data"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              ) : null}
 
               <Button
                 variant="ghost"
@@ -431,10 +488,30 @@ export function AppLayout() {
                 )}
               </Button>
 
-              <LinkButton to="/donor/new" size="sm" className="hidden sm:inline-flex">
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Post surplus</span>
-              </LinkButton>
+              {currentRole === "donor" ? (
+                <LinkButton
+                  to="/donor/new"
+                  size="sm"
+                  className="hidden sm:inline-flex"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Post surplus</span>
+                </LinkButton>
+              ) : null}
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await signOut();
+                  toast.success("Signed out");
+                  navigate("/auth/sign-in", { replace: true });
+                }}
+                aria-label="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign out</span>
+              </Button>
             </div>
           </header>
 
@@ -447,6 +524,29 @@ export function AppLayout() {
               transition={{ duration: 0.2, ease: [0.19, 1, 0.22, 1] }}
               className="mx-auto w-full max-w-6xl space-y-8"
             >
+              {user?.role === "ngo" &&
+              (user.ngoVerificationStatus === "pending" ||
+                user.ngoVerificationStatus === "rejected") ? (
+                <Alert
+                  variant={
+                    user.ngoVerificationStatus === "rejected"
+                      ? "destructive"
+                      : "default"
+                  }
+                >
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                  <AlertTitle>
+                    {user.ngoVerificationStatus === "rejected"
+                      ? "NGO verification rejected"
+                      : "NGO verification pending admin review"}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {user.ngoVerificationStatus === "rejected"
+                      ? "Your NGO verification request was not approved. Operational food rescue matching remains restricted until resubmitted and verified by an administrator."
+                      : "Your NGO account is awaiting administrator verification. Food rescue offers and dispatch actions remain restricted until verified."}
+                  </AlertDescription>
+                </Alert>
+              ) : null}
               <Outlet />
             </motion.div>
           </main>
